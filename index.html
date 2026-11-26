@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4b1d50">
-<meta name="description" content="Nãna — organização, gestão e vendas para artesãs. Produto da Marca & Estratégia Tecnologias Comerciais.">
-<title>Nãna — Ateliê</title>
+<meta name="description" content="NÃNA - Artes e Ofícios (Produção e Controle Criativo): projetos, agenda, orçamentos e dinheiro organizados para artesanato, música, arte e ofícios. Produto da Marca &amp; Estratégia.">
+<title>NÃNA - Artes e Ofícios</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,6 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:600px;margin:0 auto;padding-bottom:110px;min-height:100vh}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--plum);color:#fff}
 .logo{font:800 1.5rem/1 "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px;flex:none}
+.logo .nm{display:flex;flex-direction:column;line-height:1}.logo .nm small{font:700 .62rem/1.15 Nunito,sans-serif;letter-spacing:.2px;opacity:.85;margin-top:3px}.logo .nm small i{font-style:normal;display:block}
 .logo svg{width:30px;height:30px}
 .top .sp{flex:1}
 .top select{width:auto;max-width:44vw;min-height:40px;padding:4px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:.85rem}
@@ -1286,10 +1287,10 @@ function render(){
   const tabOf={hoje:'hoje',p_inicio:'p_inicio',agenda:'agenda',pedidos:'pedidos',dinheiro:'dinheiro',p_msgs:'p_msgs',p_convites:'p_convites',p_vendas:'p_vendas'}[r]||(full()?'atelie':'');
   const ofOpts=`<option value="todos">Todos os ofícios</option>${S.oficios.map(o=>`<option value="${o.id}" ${S.ofSel===o.id?'selected':''}>${esc(o.nome)}</option>`).join('')}`;
   $('#tabs').innerHTML=navItems().map(([k,n,ic])=>{const b=badgeFor(k);return `<button data-a="go:${k}" ${k===tabOf?'aria-current="page"':''}>${ic}${n}${b?`<span class="badge">${b}</span>`:''}</button>`}).join('');
-  $('#top').innerHTML=`<div class="logo">${LOGO}Nãna</div><span class="sp"></span>${full()?`<select id="ofSel" aria-label="Ofício">${ofOpts}</select>`:''}<button class="pill alt" data-a="go:${full()&&isLeader()?'comunidade':'ajustes'}">${C()?(isLeader()?'Líder':full()?'Participante+':'Participante'):'Individual'}</button>${(()=>{const a=acesso();return a.t==='criador'?`<button class="pill" data-a="go:admin">${esc(a.papel)}</button>`:a.t==='teste'?`<button class="pill" data-a="go:planos">Teste: ${a.dias}d</button>`:a.t==='expirado'?`<button class="pill" data-a="go:planos">Assinar</button>`:''})()}${S.lock.on?`<button class="pill alt" data-a="lockNow" aria-label="Bloquear agora">${ICON.shield.replace('<svg','<svg width="18" height="18"')}</button>`:''}`;
-  $('#side').innerHTML=`<div class="logo">${LOGO}Nãna</div>${full()?`<select data-ofsel aria-label="Ofício">${ofOpts}</select>`:`<p style="opacity:.85;padding:0 10px;margin:0 0 8px">${esc(C()?.nome||'')} · Participante</p>`}${sideItems().map(([k,n,ic])=>k==='sep'?'<div class="sep"></div>':`<button class="nav" data-a="go:${k}" ${k===r||(k==='pedidos'&&r==='pedidos')?'aria-current="page"':''}>${ic}${n}${badgeFor(k)?`<span class="badge">${badgeFor(k)}</span>`:''}</button>`).join('')}<div class="sep"></div><p style="opacity:.7;font-size:.78rem;padding:0 10px">${esc(nomeRodape())}${C()?' · '+(isLeader()?'Líder':'Participante'):''}</p>`;
+  $('#top').innerHTML=`<div class="logo">${LOGO}<span class="nm">NÃNA<small>Artes e Ofícios</small></span></div><span class="sp"></span>${full()?`<select id="ofSel" aria-label="Ofício">${ofOpts}</select>`:''}<button class="pill alt" data-a="go:${full()&&isLeader()?'comunidade':'ajustes'}">${C()?(isLeader()?'Líder':full()?'Participante+':'Participante'):'Individual'}</button>${(()=>{const a=acesso();return a.t==='criador'?`<button class="pill" data-a="go:admin">${esc(a.papel)}</button>`:a.t==='teste'?`<button class="pill" data-a="go:planos">Teste: ${a.dias}d</button>`:a.t==='expirado'?`<button class="pill" data-a="go:planos">Assinar</button>`:''})()}${S.lock.on?`<button class="pill alt" data-a="lockNow" aria-label="Bloquear agora">${ICON.shield.replace('<svg','<svg width="18" height="18"')}</button>`:''}`;
+  $('#side').innerHTML=`<div class="logo">${LOGO}<span class="nm">NÃNA<small>Artes e Ofícios<i>Produção e Controle Criativo</i></small></span></div>${full()?`<select data-ofsel aria-label="Ofício">${ofOpts}</select>`:`<p style="opacity:.85;padding:0 10px;margin:0 0 8px">${esc(C()?.nome||'')} · Participante</p>`}${sideItems().map(([k,n,ic])=>k==='sep'?'<div class="sep"></div>':`<button class="nav" data-a="go:${k}" ${k===r||(k==='pedidos'&&r==='pedidos')?'aria-current="page"':''}>${ic}${n}${badgeFor(k)?`<span class="badge">${badgeFor(k)}</span>`:''}</button>`).join('')}<div class="sep"></div><p style="opacity:.7;font-size:.78rem;padding:0 10px">${esc(nomeRodape())}${C()?' · '+(isLeader()?'Líder':'Participante'):''}</p>`;
   $('#fab').style.display=r==='nana'||r==='loja'?'none':'grid';
-  document.title='Nãna — '+({hoje:'Hoje',p_inicio:'Início',agenda:'Agenda',pedidos:'Pedidos',dinheiro:'Dinheiro',nana:'Minha Nãna',planos:'Planos',comunidade:'Comunidade',loja:'Vitrine'}[r]||'Ateliê');
+  document.title='NÃNA - Artes e Ofícios · '+({hoje:'Hoje',p_inicio:'Início',agenda:'Agenda',pedidos:'Pedidos',dinheiro:'Dinheiro',nana:'Minha Nãna',planos:'Planos',comunidade:'Comunidade',loja:'Vitrine'}[r]||'Ateliê');
   if(r==='nana'||r==='p_msgs'||(r==='comunidade'&&UI.ct==='msgs')){const cb=$('#chatBox');cb&&cb.lastElementChild&&cb.lastElementChild.scrollIntoView({block:'end'})}else window.scrollTo(0,0);
 }
 
@@ -1349,7 +1350,7 @@ function blankState(c){const nm=c?c.nome:'Seu nome';return{demo:false,v:3,profil
 
 const pwdField=(n,l,ac)=>`<label class="fld"><span>${l}</span><div class="pwd"><input name="${n}" type="password" required minlength="8" autocomplete="${ac}" maxlength="72"><button type="button" data-pw aria-label="Mostrar senha">ver</button></div></label>`;
 function authHTML(){const m=AUTHM;
-  const hero=`<div class="authhero pat"><div class="logo">${LOGO}Nãna</div><h1 style="margin-top:18px">Seu talento merece organização, reconhecimento e renda.</h1><ul><li>Encomendas, agenda e clientes num só lugar</li><li>Preço justo e dinheiro separado: ateliê x você</li><li>Vitrine para vender pelo WhatsApp e Instagram</li></ul><span class="free">7 dias grátis com tudo liberado</span></div>`;
+  const hero=`<div class="authhero pat"><div class="logo">${LOGO}<span class="nm">NÃNA - Artes e Ofícios<small>Produção e Controle Criativo</small></span></div><h1 style="margin-top:18px">Seu talento merece organização, reconhecimento e renda.</h1><ul><li>Encomendas, agenda e clientes num só lugar</li><li>Preço justo e dinheiro separado: ateliê x você</li><li>Vitrine para vender pelo WhatsApp e Instagram</li></ul><span class="free">7 dias grátis com tudo liberado</span></div>`;
   let f='';
   if(m==='criar')f=`<form id="authForm" data-m="criar" novalidate><h2>Criar minha conta</h2><p class="mut">Leva 1 minuto. Seus dados ficam protegidos.</p>
    <label class="fld"><span>Nome completo</span><input name="nome" required maxlength="80" autocomplete="name"></label>
