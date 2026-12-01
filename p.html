@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Página profissional · NÃNA - Artes e Ofícios</title>
+<meta name="description" content="Agenda aberta, apresentação e contato para contratar. Página feita com o NÃNA - Artes e Ofícios.">
+<meta property="og:title" content="Agenda e contratações · NÃNA - Artes e Ofícios">
+<meta property="og:description" content="Veja os dias livres, os próximos eventos e fale direto pelo WhatsApp.">
+<meta property="og:image" content="https://aap29.github.io/nana/icon-512.png">
+<meta name="theme-color" content="#4b1d50">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#4b1d50;--ameixa:#6d2c6f;--terra:#a8431c;--sun:#f2b33d;--sand:#f7ecdf;--ink:#2b1428;--verde:#2f6b45}
+*{box-sizing:border-box}body{margin:0;font:500 1.02rem/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--sand)}
+h1,h2,h3{font-family:"Baloo 2",sans-serif;line-height:1.1;margin:0}
+a{color:var(--terra);font-weight:800}
+.hero{background:linear-gradient(160deg,var(--plum),var(--ameixa) 60%,var(--terra));color:#fff;padding:34px 20px 40px;border-radius:0 0 30px 30px}
+.in{max-width:880px;margin:0 auto}
+.hero h1{font-size:2.4rem}.hero .areas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tag{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.85rem;background:rgba(255,255,255,.18)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:16px;border:0;background:var(--sun);color:var(--ink);font:800 1rem Nunito,sans-serif;text-decoration:none;cursor:pointer}
+.btn.alt{background:rgba(255,255,255,.16);color:#fff}.btn.full{width:100%}
+.wrap{max-width:880px;margin:0 auto;padding:18px 16px 60px}
+.card{background:#fffaf3;border-radius:22px;padding:18px;margin:16px 0;box-shadow:0 6px 20px rgba(75,29,80,.08)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.cal .wd{text-align:center;font-weight:800;font-size:.8rem;color:#7d6f77}
+.d{aspect-ratio:1;border-radius:12px;border:0;font:800 1rem Nunito,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.d{min-width:0;overflow:hidden}.d small{font-size:.6rem;font-weight:800;margin-top:3px}@media(max-width:520px){.d small{display:none}}
+.d.livre{background:#e3f1e7;color:var(--verde)}.d.ocup{background:var(--ameixa);color:#fff}.d.pass{background:transparent;color:#bbb;cursor:default}.d.vz{visibility:hidden}
+.d[aria-pressed=true]{outline:3px solid var(--sun);outline-offset:2px}
+.mh{display:flex;align-items:center;gap:10px}.mh h3{flex:1;text-align:center}.mh button{width:44px;height:44px;border-radius:50%;border:0;background:var(--sand);font-size:1.3rem;cursor:pointer}
+.leg{display:flex;gap:14px;font-size:.85rem;margin-top:10px;flex-wrap:wrap}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.ev{border-left:5px solid var(--ameixa);padding:8px 12px;margin:8px 0;background:var(--sand);border-radius:10px}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.prod{background:#fff;border-radius:16px;overflow:hidden}.prod .ph{aspect-ratio:1;background:var(--sand) center/cover}.prod div{padding:10px}
+.mut{color:#6b5a66}.foot{text-align:center;font-size:.85rem;color:#6b5a66;margin-top:30px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"><div class="wrap"><p>Carregando…</p></div></main>
+<script>
+{
+const URL_SB='https://c--c92fe982-008b-4bbb-88b5-0fa9ad2d06c5-prod.lovable.cloud',KEY='sb_publishable_QQGDKuoZI0r7KV2gQKIPUg_okp1RTP8';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const hoje=iso(new Date());const ext=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+let D=null,mes=new Date(),sel='';mes.setDate(1);
+const slug=(new URLSearchParams(location.search).get('u')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+function wa(t){return D.whats?`https://wa.me/${D.whats}?text=${encodeURIComponent(t)}`:''}
+function cal(){const y=mes.getFullYear(),m=mes.getMonth(),n=new Date(y,m+1,0).getDate(),off=new Date(y,m,1).getDay();const by={};(D.agenda||[]).forEach(a=>(by[a.d]=by[a.d]||[]).push(a));
+  let h=['D','S','T','Q','Q','S','S'].map(w=>`<span class="wd" aria-hidden="true">${w}</span>`).join('')+'<span class="d vz"></span>'.repeat(off);
+  for(let i=1;i<=n;i++){const k=iso(new Date(y,m,i)),ev=by[k],pas=k<hoje;h+=`<button class="d ${pas?'pass':ev?'ocup':'livre'}" ${pas?'disabled':''} data-d="${k}" aria-pressed="${sel===k}" aria-label="${ext(k)}: ${pas?'já passou':ev?'ocupado':'livre'}">${i}<small>${pas?'':ev?'ocupado':'livre'}</small></button>`}
+  return h}
+function detalhe(){if(!sel)return '<p class="mut">Toque num dia para ver se está livre ou o que está marcado.</p>';const ev=(D.agenda||[]).filter(a=>a.d===sel);
+  if(!ev.length)return `<div class="ev" style="border-color:var(--verde)"><b>${esc(ext(sel))}: dia livre</b><p class="mut" style="margin:4px 0">Disponível para contratar.</p>${D.whats?`<a class="btn" href="${wa(`Olá! Vi sua agenda no NÃNA e quero contratar para ${ext(sel)}. Podemos conversar?`)}" target="_blank" rel="noopener">Quero contratar neste dia</a>`:''}</div>`;
+  return `<h3 style="margin-top:8px">${esc(ext(sel))}</h3>`+ev.map(a=>a.priv?`<div class="ev"><b>Data reservada</b><p class="mut" style="margin:2px 0">Evento particular.</p></div>`:`<div class="ev"><b>${esc(a.t)}</b><p style="margin:2px 0">${a.h?esc(a.h)+' · ':''}${esc(a.l||'')}</p>${a.tipo?`<span class="mut">${esc(a.tipo)}</span>`:''}${a.l?` · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.l)}" target="_blank" rel="noopener">Ver no mapa</a>`:''}</div>`).join('')}
+function render(){const prox=(D.agenda||[]).filter(a=>!a.priv&&a.d>=hoje).slice(0,5);
+  $('#app').innerHTML=`<header class="hero"><div class="in"><h1>${esc(D.nome)}</h1>${D.artista&&D.artista!==D.nome?`<p style="margin:4px 0;opacity:.9">${esc(D.artista)}</p>`:''}${D.cidade?`<p style="opacity:.9;margin:4px 0">${esc(D.cidade)}</p>`:''}
+   <div class="areas">${(D.areas||[]).map(a=>`<span class="tag">${esc(a.n)}</span>`).join('')}</div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">${D.whats?`<a class="btn" href="${wa('Olá! Vi sua página no NÃNA e quero saber mais / contratar.')}" target="_blank" rel="noopener">Falar no WhatsApp</a>`:''}<button class="btn alt" id="share">Compartilhar</button></div></div></header>
+  <div class="wrap">${D.bio?`<section class="card"><h2>Sobre</h2><p style="white-space:pre-line">${esc(D.bio)}</p></section>`:''}
+   ${D.agenda?`<section class="card" aria-labelledby="ag"><h2 id="ag">Agenda aberta</h2><p class="mut">Dias em verde estão livres para contratar.</p>
+    <div class="mh"><button id="ant" aria-label="Mês anterior">‹</button><h3>${(t=>t[0].toUpperCase()+t.slice(1))(mes.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</h3><button id="prx" aria-label="Próximo mês">›</button></div>
+    <div class="cal" id="cal">${cal()}</div><div class="leg"><span><i style="background:#e3f1e7"></i>Livre</span><span><i style="background:var(--ameixa)"></i>Ocupado</span></div><div id="det" aria-live="polite" style="margin-top:12px">${detalhe()}</div></section>`:''}
+   ${prox.length?`<section class="card"><h2>Próximos eventos</h2>${prox.map(a=>`<div class="ev"><b>${esc(a.t)}</b><p style="margin:2px 0">${esc(ext(a.d))}${a.h?' · '+esc(a.h):''}</p><span class="mut">${esc(a.l||'')}</span></div>`).join('')}</section>`:''}
+   ${(D.produtos||[]).length?`<section class="card"><h2>Trabalhos e produtos</h2><div class="prods">${D.produtos.map(p=>`<div class="prod"><div class="ph" role="img" aria-label="${esc(p.n)}" style="${/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.i||'')?`background-image:url('${p.i}')`:''}"></div><div><b>${esc(p.n)}</b><br>${p.p?brl(p.p):''}${p.z?`<br><span class="mut">Pronto em ${esc(p.z)} dias</span>`:''}${D.whats?`<br><a href="${wa('Olá! Tenho interesse em: '+p.n)}" target="_blank" rel="noopener">Quero este</a>`:''}</div></div>`).join('')}</div></section>`:''}
+   <p class="foot">Página feita com <a href="https://aap29.github.io/nana/instalar.html">NÃNA - Artes e Ofícios</a> · Produção e Controle Criativo</p></div>`;
+  document.title=D.nome+' · Agenda e contratações';
+  $('#share').onclick=async()=>{try{if(navigator.share){await navigator.share({title:D.nome,url:location.href});return}}catch(e){return}try{await navigator.clipboard.writeText(location.href);$('#share').textContent='Link copiado!'}catch(e){}};
+  const ant=$('#ant');if(ant){ant.onclick=()=>{mes.setMonth(mes.getMonth()-1);render()};$('#prx').onclick=()=>{mes.setMonth(mes.getMonth()+1);render()};$('#cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;sel=b.dataset.d;render();$('#det').scrollIntoView({behavior:'smooth',block:'nearest'})}}}
+async function main(){if(!slug){$('#app').innerHTML='<div class="wrap"><div class="card"><h2>Página não encontrada</h2><p>Confira o link que você recebeu.</p></div></div>';return}
+  try{const r=await fetch(`${URL_SB}/rest/v1/paginas_publicas?slug=eq.${slug}&select=dados`,{headers:{apikey:KEY}});const j=await r.json();if(!Array.isArray(j)||!j.length)throw 0;D=j[0].dados;render()}
+  catch(e){$('#app').innerHTML='<div class="wrap"><div class="card"><h2>Página não encontrada</h2><p>Essa página não existe ou foi tirada do ar.</p><p><a href="https://aap29.github.io/nana/instalar.html">Conheça o NÃNA - Artes e Ofícios</a></p></div></div>'}}
+main();
+}
+</script>
+</body>
+</html>

@@ -36,7 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--plum);color:#fff}
 .logo{font:800 1.5rem/1 "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px;flex:none}
 .logo .nm{display:flex;flex-direction:column;line-height:1}.logo .nm small{font:700 .62rem/1.15 Nunito,sans-serif;letter-spacing:.2px;opacity:.85;margin-top:3px}.logo .nm small i{font-style:normal;display:block}
-.logo svg{width:30px;height:30px}
+.logo svg{width:30px;height:30px}.logo svg.wm{width:122px;height:auto;display:block;overflow:visible}.side .logo svg.wm{width:190px}.authhero .logo svg.wm{width:250px}.authhero .logo svg:not(.wm){width:44px;height:44px}
 .top .sp{flex:1}
 .top select{width:auto;max-width:44vw;min-height:40px;padding:4px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:.85rem}
 .top select option{color:#2b1428}
@@ -150,7 +150,8 @@ input[type=range]{padding:0;border:0;accent-color:var(--terra)}
 .day .ds{display:flex;gap:3px;flex-wrap:wrap}
 .day .ds i{width:8px;height:8px;border-radius:50%}
 .day .lb{display:none;font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:6px;padding:1px 5px;color:#fff}
-.k-enc{background:#a8431c}.k-cmp{background:#6d2c6f}.k-fei{background:#c98a12}.k-ofi{background:#2f6b45}.k-orc{background:#7d6f77}.k-col{background:#2d5f8a}
+.k-enc{background:#a8431c}.k-cmp{background:#6d2c6f}.k-fei{background:#c98a12}.k-ofi{background:#2f6b45}.k-orc{background:#7d6f77}.k-col{background:#2d5f8a}.k-show{background:#b5306b}
+.show .dt{width:58px;flex:none;text-align:center;background:var(--plum);color:#fff;border-radius:14px;padding:6px 0;line-height:1}.show .dt b{display:block;font:800 1.6rem/1 'Baloo 2',sans-serif}.show .dt span{font-size:.8rem;text-transform:uppercase;font-weight:800}.card .card.show{box-shadow:none;border:1px solid rgba(75,29,80,.15);margin:10px 0 0}
 table.tb{width:100%;border-collapse:collapse;font-size:.92rem}
 .tb th,.tb td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 .tb td.n,.tb th.n{text-align:right;white-space:nowrap}
@@ -322,8 +323,8 @@ const avColor=n=>AVC[[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.lengt
 const fmtT=s=>{const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h}h${String(m).padStart(2,'0')}`:`${m} min`};
 const quando=s=>{const n=days(s);return n<0?`Há ${-n} dia${n<-1?'s':''}`:n===0?'Hoje':n===1?'Amanhã':`Em ${n} dias · ${fd(s)}`};
 const prazoTxt=s=>{const n=days(s);return n<0?`Atrasado ${-n} dia${n<-1?'s':''}`:quando(s)};
-const ENTR=['venda','sinal','recebimento','curso','feira'];
-const TIPOS={venda:'Venda',sinal:'Sinal de encomenda',recebimento:'Recebimento de pedido',curso:'Curso ou oficina',feira:'Venda em feira',despesa:'Despesa do ateliê',compra:'Compra de material',retirada:'Retirada para mim'};
+const ENTR=['venda','sinal','recebimento','curso','feira','rua','cache'];
+const TIPOS={venda:'Venda',sinal:'Sinal de encomenda',recebimento:'Recebimento de pedido',curso:'Curso ou oficina',feira:'Venda em feira',despesa:'Despesa do ateliê',compra:'Compra de material',retirada:'Retirada para mim',rua:'Ganho na rua',cache:'Cachê de show',equip:'Gasto da música'};
 const ST={novo:{n:'Novo pedido',next:'afazer',btn:'Aceitar pedido'},afazer:{n:'A fazer',next:'fazendo',btn:'Comecei a fazer'},fazendo:{n:'Fazendo',next:'pronto',btn:'Ficou pronto'},pronto:{n:'Pronto',next:'entregue',btn:'Entreguei'},entregue:{n:'Entregue'},cancelado:{n:'Cancelado'}};
 const QST={rascunho:'Rascunho',enviado:'Enviado',aprovado:'Aprovado',recusado:'Recusado',vencido:'Vencido'};
 const PLANOS_IND={mensal:29.90,anual:249.90};
@@ -422,7 +423,7 @@ const inOf=x=>S.ofSel==='todos'||!x.of||x.of===S.ofSel;
 const ofTag=id=>{const o=OF(id);return o?`<span class="tag" style="background:${o.cor};color:#fff">${esc(o.nome)}</span>`:''};
 function splitOf(v){const p=S.split;const mat=v*p.mat/100,atl=v*p.atl/100,tax=v*p.tax/100;return{mat,atl,tax,eu:v-mat-atl-tax}}
 function addMove(tipo,valor,desc,data,extra){const m={id:uid(),tipo,valor:+valor,desc:desc||TIPOS[tipo],data:data||TODAY(),of:S.ofSel!=='todos'?S.ofSel:(S.oficios[0]?.id||''),...(extra||{})};if(ENTR.includes(tipo))m.sp=splitOf(+valor);S.moves.unshift(m);save();return m}
-function jars(){const j={mat:0,atl:0,tax:0,eu:0};S.moves.filter(inOf).forEach(m=>{if(m.sp){for(const k in j)j[k]+=m.sp[k]}else if(m.tipo==='compra')j.mat-=m.valor;else if(m.tipo==='despesa')j.atl-=m.valor;else if(m.tipo==='retirada')j.eu-=m.valor});return j}
+function jars(){const j={mat:0,atl:0,tax:0,eu:0};S.moves.filter(inOf).forEach(m=>{if(m.sp){for(const k in j)j[k]+=m.sp[k]}else if(m.tipo==='compra'||m.tipo==='equip')j.mat-=m.valor;else if(m.tipo==='despesa')j.atl-=m.valor;else if(m.tipo==='retirada')j.eu-=m.valor});return j}
 function monthKey(off){const n=new Date();return iso(new Date(n.getFullYear(),n.getMonth()+off,15)).slice(0,7)}
 const inPeriod=(d,p)=>p==='tudo'||(p==='30d'?days(d)>=-30&&days(d)<=0:d.slice(0,7)===(p==='mes'?monthKey(0):monthKey(-1)));
 function stats(period,of){const r={rec:0,gas:0,tax:0,ret:0};S.moves.filter(m=>(of?m.of===of:inOf(m))&&inPeriod(m.data,period)).forEach(m=>{if(m.sp){r.rec+=m.valor;r.tax+=m.sp.tax}else if(m.tipo==='retirada')r.ret+=m.valor;else r.gas+=m.valor});r.lucro=r.rec-r.tax-r.gas;return r}
@@ -442,7 +443,7 @@ function closeSheet(){$('#sheet').hidden=true;pendingYes=null}
 function ask(msg,yes,fn){pendingYes=fn;openSheet('Confirma?',`<p style="font-size:1.1rem">${msg}</p><div class="grid2" style="margin-top:18px"><button class="btn ghost" data-a="close">Voltar</button><button class="btn" data-a="yes">${esc(yes)}</button></div>`)}
 const bar=sp=>{const t=sp.mat+sp.atl+sp.tax+sp.eu||1;return `<div class="bar" role="img" aria-label="Divisão do valor">${['mat','atl','tax','eu'].map(k=>`<i class="c-${k}" style="width:${sp[k]/t*100}%"></i>`).join('')}</div>`};
 const JN={mat:['Materiais e reposição','Para comprar material de novo'],atl:['Reserva do ateliê','Ferramentas, passagem, feira'],tax:['Taxas','Maquininha, aplicativo, frete'],eu:['Seu bolso / casa','Pode retirar com tranquilidade']};
-const splitLines=sp=>['mat','atl','tax','eu'].map(k=>`<div class="kv"><span class="row" style="gap:8px"><i class="dot c-${k}"></i>${JN[k][0]}</span><b>${brl(sp[k])}</b></div>`).join('');
+const splitLines=sp=>['mat','atl','tax','eu'].map(k=>`<div class="kv"><span class="row" style="gap:8px"><i class="dot c-${k}"></i>${jn()[k][0]}</span><b>${brl(sp[k])}</b></div>`).join('');
 function art(cat){
   const c={Bolsas:['#a8431c','#f2b33d'],'Acessórios':['#6d2c6f','#f2b33d'],Personalizados:['#4b1d50','#ec8a5a']}[cat]||['#a8431c','#6d2c6f'];
   if(cat==='Bolsas')return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${c[1]}" opacity=".25"/><path d="M34 40c0-12 32-12 32 0" stroke="#4b1d50" stroke-width="5" fill="none"/><rect x="22" y="40" width="56" height="42" rx="10" fill="${c[0]}"/><path d="M22 58h56" stroke="${c[1]}" stroke-width="4"/><circle cx="34" cy="70" r="3" fill="${c[1]}"/><circle cx="50" cy="70" r="3" fill="${c[1]}"/><circle cx="66" cy="70" r="3" fill="${c[1]}"/></svg>`;
@@ -476,6 +477,7 @@ function calItems(){
     S.courses.filter(inOf).forEach(x=>out.push({d:x.data,h:x.hora,t:x.nome,s:x.local,k:'ofi',kn:'Oficina',a:'go:cursos',loc:x.local,of:x.of}));
     S.quotes.filter(q=>q.status==='enviado'&&inOf(q)).forEach(q=>out.push({d:q.validade,t:`Orçamento vence: ${q.cliente}`,s:brl(qTotal(q)),k:'orc',kn:'Orçamento',a:`editQuote:${q.id}`,of:q.of}));
   }
+  (S.shows||[]).filter(x=>inOf(x)&&x.status!=='cancelado').forEach(x=>out.push({d:x.data,h:x.hora,t:x.evento,s:(x.local||'')+(x.publico?'':' · particular'),k:'show',kn:'Show',a:`editShow:${x.id}`,loc:x.endereco||x.local,of:x.of}));
   if(c)c.eventos.forEach(e=>out.push({d:e.data,h:e.hora,t:e.titulo,s:`${e.tipo} do coletivo · ${e.local}`,k:'col',kn:'Coletivo',a:`openCE:${e.id}`,loc:e.local}));
   return out.sort((a,b)=>(a.d+(a.h||''))<(b.d+(b.h||''))?-1:1);
 }
@@ -531,6 +533,7 @@ const ICON={
  nana:sv('<path d="M4 5h16v11H9l-5 4z"/><circle cx="9" cy="10.5" r="1" fill="currentColor"/><circle cx="12" cy="10.5" r="1" fill="currentColor"/><circle cx="15" cy="10.5" r="1" fill="currentColor"/>'),
  shield:sv('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>')
 };
+const WM=`<svg class="wm" viewBox="0 0 200 98" role="img" aria-label="NÃNA - Artes e Ofícios. Produção e Controle Criativo"><text x="0" y="52" textLength="200" lengthAdjust="spacing" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="60" fill="currentColor">NÃNA</text><text x="0" y="76" textLength="200" lengthAdjust="spacing" font-family="'Baloo 2',sans-serif" font-weight="700" font-size="25" fill="#f2b33d">Artes e Ofícios</text><text x="0" y="94" textLength="200" lengthAdjust="spacing" font-family="Nunito,sans-serif" font-weight="800" font-size="13.2" fill="currentColor">Produção e Controle Criativo</text></svg>`;
 const LOGO=`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#f2b33d"/><path d="M8 22c2-8 5-12 8-12s6 4 8 12" stroke="#4b1d50" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="16" cy="9" r="2.6" fill="#a8431c"/></svg>`;
 
 /* ================= TELAS: LÍDER / INDIVIDUAL ================= */
@@ -552,14 +555,17 @@ V.hoje=()=>{
   const ch=chegando(),wa=weatherAlerts();
   const ofn=S.ofSel==='todos'?'todos os ofícios':OF(S.ofSel)?.nome;
   return `<section class="hero pat"><p class="hi">${g},</p><h1>${esc(first(myName()))}</h1><p style="opacity:.9">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})} · ${esc(ofn)}</p>
-   ${(ms.rec>0||j.eu>0)?`<div class="sum"><div><span>Entrou este mês</span><b>${brl(ms.rec)}</b></div><div><span>Pode ir pro seu bolso</span><b>${brl(Math.max(0,j.eu))}</b></div></div>`:`<p class="sumvazio">Quando você registrar sua primeira venda, aqui aparece quanto entrou e quanto pode ir pro seu bolso.</p>`}</section>
+   ${(ms.rec>0||j.eu>0)?`<div class="sum"><div><span>Entrou este mês</span><b>${brl(ms.rec)}</b></div><div><span>Pode ir pro seu bolso</span><b>${brl(Math.max(0,j.eu))}</b></div></div>`:`<p class="sumvazio">${musNow()?'Quando você registrar seu primeiro ganho (rua ou cachê),':'Quando você registrar sua primeira venda,'} aqui aparece quanto entrou e quanto pode ir pro seu bolso.</p>`}</section>
   <div class="wrap">
    <div class="qa" style="margin-top:14px">
-    <button data-a="newMove:venda">${ICON.dinheiro}Registrar venda</button>
+    ${musNow()?`<button data-a="newMove:rua">${ICON.dinheiro}Ganho na rua</button>
+    <button data-a="newShow">${ICON.agenda}Marcar show</button>
+    <button data-a="newMove:equip">${ICON.box}Gasto da música</button>
+    <button data-a="go:musica">${ICON.venda}Painel da música</button>`:`<button data-a="newMove:venda">${ICON.dinheiro}Registrar venda</button>
     <button data-a="newOrder">${ICON.pedidos}Nova encomenda</button>
     <button data-a="newQuote">${ICON.orc}Novo orçamento</button>
-    <button data-a="pasteWa">${ICON.wa}Colar pedido do WhatsApp</button>
-   </div>
+    <button data-a="pasteWa">${ICON.wa}Colar pedido do WhatsApp</button>`}
+   </div>${temMusica()&&proxShows(musNow()?S.ofSel:'').length?`<div class="card"><div class="row"><h3 class="sp">Próximo show</h3><button class="btn ghost sm" data-a="go:shows">Ver todos</button></div>${showCard(proxShows(musNow()?S.ofSel:'')[0])}</div>`:''}
    <div class="cols">
     <div>
      <div class="card"><h3>Alertas</h3>${weatherCard()}${wa.map(a=>`<div class="alert ${a.c}">${ICON.bell}<div class="t"><b>${a.t}</b><span>${esc(a.s)}</span></div></div>`).join('')}
@@ -632,20 +638,20 @@ V.dinheiro=()=>{
   const j=jars(),st=stats(UI.hp),tot=Math.max(0,j.mat)+Math.max(0,j.atl)+Math.max(0,j.eu);
   const per=[['mes','Este mês'],['ant','Mês passado'],['tudo','Tudo']];
   const hist=S.moves.filter(m=>inOf(m)&&inPeriod(m.data,UI.hp)).sort((a,b)=>a.data<b.data?1:-1);
-  return `<section class="hero pat"><p class="hi">Ateliê x Eu ${S.ofSel!=='todos'?'· '+esc(OF(S.ofSel)?.nome):''}</p><h1>Seu dinheiro, separado</h1><p style="opacity:.9">Cada entrada é dividida em caixinhas. Assim fica claro o que é do negócio e o que é seu.</p></section>
+  return `<section class="hero pat"><p class="hi">Ateliê x Eu ${S.ofSel!=='todos'?'· '+esc(OF(S.ofSel)?.nome):''}</p><h1>Seu dinheiro, separado</h1><p style="opacity:.9">${musNow()?'Cada ganho (rua ou cachê) é dividido em caixinhas: equipamento, reserva da música e o que é seu.':'Cada entrada é dividida em caixinhas. Assim fica claro o que é do negócio e o que é seu.'}</p></section>
   <div class="wrap"><div class="cols">
    <div class="card"><h3>Suas caixinhas agora</h3>
     <div class="bar" role="img" aria-label="Divisão das caixinhas">${['mat','atl','eu'].map(k=>`<i class="c-${k}" style="width:${Math.max(0,j[k])/(tot||1)*100}%"></i>`).join('')}</div>
-    ${['mat','atl','eu'].map(k=>`<div class="li"><i class="dot c-${k}"></i><div class="t"><b>${JN[k][0]}</b><span class="mut">${JN[k][1]}</span></div><div class="money ${j[k]<0?'out':''}" style="font-size:1.15rem">${brl(j[k])}</div></div>`).join('')}
-    <p class="note">Dinheiro reservado não é lucro: as caixinhas de material e do ateliê são para o negócio continuar. Só a amarela é sua.</p>
-    <div class="grid2"><button class="btn" data-a="newMove:venda">+ Entrada</button><button class="btn ghost" data-a="newMove:despesa">− Gasto</button></div>
+    ${['mat','atl','eu'].map(k=>`<div class="li"><i class="dot c-${k}"></i><div class="t"><b>${jn()[k][0]}</b><span class="mut">${jn()[k][1]}</span></div><div class="money ${j[k]<0?'out':''}" style="font-size:1.15rem">${brl(j[k])}</div></div>`).join('')}
+    <p class="note">Dinheiro reservado não é lucro: ${musNow()?'as caixinhas de equipamento e da reserva da música':'as caixinhas de material e do ateliê'} são para o negócio continuar. Só a amarela é sua.</p>
+    ${musNow()?`<div class="grid2"><button class="btn" data-a="newMove:rua">+ Ganho na rua</button><button class="btn" data-a="newMove:cache">+ Cachê</button></div><button class="btn ghost full" data-a="newMove:equip" style="margin-top:10px">− Gasto da música</button>`:`<div class="grid2"><button class="btn" data-a="newMove:venda">+ Entrada</button><button class="btn ghost" data-a="newMove:despesa">− Gasto</button></div>`}
     <button class="btn sun full" data-a="newMove:retirada" style="margin-top:10px">Tirar para mim</button></div>
    <div><div class="chips" role="group" aria-label="Período">${per.map(([k,n])=>`<button class="chip" aria-pressed="${UI.hp===k}" data-a="hp:${k}">${n}</button>`).join('')}</div>
     <div class="card"><h3>Resumo</h3>
      <div class="kv"><span>Dinheiro que entrou</span><b class="in">${brl(st.rec)}</b></div><div class="kv"><span>Gastos e compras</span><b class="out">− ${brl(st.gas)}</b></div><div class="kv"><span>Taxas separadas</span><b>− ${brl(st.tax)}</b></div><div class="kv"><span><b>Lucro estimado</b></span><b>${brl(st.lucro)}</b></div><div class="kv"><span>Você já tirou para casa</span><b>${brl(st.ret)}</b></div><div class="kv"><span>Falta receber de clientes</span><b>${brl(aReceber())}</b></div>
      <div class="grid2" style="margin-top:10px"><button class="btn ghost sm" data-a="go:cpv">Custo dos vendidos</button><button class="btn ghost sm" data-a="go:pessoal">Gestão pessoal</button></div></div>
     <div class="card"><div class="row"><h3 class="sp">Minha divisão</h3><button class="btn ghost sm" data-a="splitCfg">Ajustar</button></div><p class="mut">A cada R$ 100 que entram:</p>${splitLines(splitOf(100))}</div></div></div>
-   <div class="card"><h3>Histórico</h3>${hist.length?hist.map(m=>{const e=!!m.sp;return `<div class="li"><div class="t"><b>${esc(m.desc)}</b><span class="mut">${TIPOS[m.tipo]} · ${fd(m.data)} ${OF(m.of)?'· '+esc(OF(m.of).nome):''}</span></div><div class="money ${e?'in':'out'}">${e?'+':'−'} ${brl(m.valor)}</div><button class="btn ghost sm" data-a="delMove:${m.id}" aria-label="Apagar ${esc(m.desc)}">×</button></div>`}).join(''):`<p class="empty">Nada registrado neste período.</p>`}</div>
+   <div class="card"><h3>Histórico</h3>${hist.length?hist.map(m=>{const e=!!m.sp;return `<div class="li"><div class="t"><b>${esc(m.desc)}</b><span class="mut">${TIPOS[m.tipo]}${m.tipo==='rua'?` (${brl(+m.din||0)} + PIX ${brl(+m.pix||0)})`:m.tipo==='equip'&&m.cat?' · '+MUS_CAT[m.cat]:''} · ${fd(m.data)} ${OF(m.of)?'· '+esc(OF(m.of).nome):''}</span></div><div class="money ${e?'in':'out'}">${e?'+':'−'} ${brl(m.valor)}</div><button class="btn ghost sm" data-a="delMove:${m.id}" aria-label="Apagar ${esc(m.desc)}">×</button></div>`}).join(''):`<p class="empty">Nada registrado neste período.</p>`}</div>
   </div>`;
 };
 
@@ -950,7 +956,7 @@ V.seguranca=()=>head('Segurança e privacidade',full()?'ajustes':'p_inicio')+`<d
   <div class="card"><h3>Seus direitos (LGPD)</h3><p class="mut">Você pode copiar todos os seus dados ou apagar tudo quando quiser.</p><div class="grid2"><button class="btn ghost sm" data-a="export">Copiar meus dados</button><button class="btn danger sm" data-a="wipe">Apagar tudo</button></div></div></div></div>`;
 
 /* ---- Mais / Ajustes / Admin ---- */
-const TILES=()=>[['nana','Minha Nãna','Sua assistente',ICON.nana],['oficios','Meus ofícios','Gestão separada por atividade',ICON.of],['calcs','Calculadoras','Preço, custo dos vendidos, gestão pessoal',ICON.calc],['agenda','Calendário','Todas as agendas juntas',ICON.agenda],['vitrine','Minha Vitrine','Sua lojinha para compartilhar',ICON.venda],['materiais','Materiais e Compras','Estoque e lista de compras',ICON.box],['tempo','Tempo da Peça','Veja o valor das suas horas',ICON.time],['feiras','Feiras e Eventos','Checklist e oportunidades',ICON.feira],['cursos','Cursos e Oficinas','Turmas, vagas e inscrições',ICON.curso],['comunidade','Minha Comunidade','Coletivo, contas e assistentes',ICON.com],['planos','Planos','Individual e coletivo',ICON.star],['baixar','Baixar e compartilhar','Instalar e convidar artesãs',ICON.conv],['seguranca','Segurança','PIN, criptografia, LGPD',ICON.shield],['ajustes','Perfil e ajustes','Dados, cidade, letra maior',ICON.user]];
+const TILES=()=>[['nana','Minha Nãna','Sua assistente',ICON.nana],['oficios','Meus ofícios','Gestão separada por atividade',ICON.of],['musica','Música e shows','Rua, cachês, shows e equipamento',ICON.agenda],['pagina','Minha página','Agenda aberta para ser contratado',ICON.venda],['bandas','Bandas e grupos','Integrantes, shows e posts',ICON.com],['calcs','Calculadoras','Preço, custo dos vendidos, gestão pessoal',ICON.calc],['agenda','Calendário','Todas as agendas juntas',ICON.agenda],['vitrine','Minha Vitrine','Sua lojinha para compartilhar',ICON.venda],['materiais','Materiais e Compras','Estoque e lista de compras',ICON.box],['tempo','Tempo da Peça','Veja o valor das suas horas',ICON.time],['feiras','Feiras e Eventos','Checklist e oportunidades',ICON.feira],['cursos','Cursos e Oficinas','Turmas, vagas e inscrições',ICON.curso],['comunidade','Minha Comunidade','Coletivo, contas e assistentes',ICON.com],['planos','Planos','Individual e coletivo',ICON.star],['baixar','Baixar e compartilhar','Instalar e convidar artesãs',ICON.conv],['seguranca','Segurança','PIN, criptografia, LGPD',ICON.shield],['ajustes','Perfil e ajustes','Dados, cidade, letra maior',ICON.user]];
 V.atelie=()=>`<div class="head"><h1>Meu Ateliê</h1></div><div class="wrap"><p class="mut">Tudo o que você precisa, um toque de cada vez.</p><div class="tiles">${[...TILES(),...(isAdmin()?[['admin','Cadastros','Painel Marca & Estratégia',ICON.com]]:[])].map(t=>`<button class="tile" data-a="go:${t[0]}">${t[3]}<b>${t[1]}</b><span>${t[2]}</span></button>`).join('')}</div>${demoNote()}</div>`;
 V.ajustes=()=>{const p=S.profile;return head('Perfil e ajustes',full()?'atelie':'p_inicio')+`<div class="wrap"><div class="cols"><div>
   <div class="card"><h3>Tamanho da letra</h3><div class="grid3"><button class="btn ghost" data-a="fs:0.9" aria-label="Letra menor">A−</button><button class="btn ghost" data-a="fs:1">Normal</button><button class="btn ghost" data-a="fs:1.18" aria-label="Letra maior">A+</button></div></div>
@@ -986,17 +992,6 @@ function orderForm(o){o=o||{cliente:'',contato:'',produto:'',prodId:'',qtd:1,val
   <input type="hidden" name="origem" value="${esc(o.origem||'Cadastrado por você')}"><input type="hidden" name="ib" value="${esc(o.ib||'')}">
   <button class="btn full">${o.id?'Salvar mudanças':'Criar encomenda'}</button>
   ${o.id?`<button type="button" class="btn danger full" data-a="delOrder:${o.id}" style="margin-top:10px">Apagar pedido</button>`:''}</form>`}
-function moveForm(tipo){const j=jars();return `<form data-f="move"><div class="chips" role="group" aria-label="Tipo">${Object.entries(TIPOS).map(([k,n])=>`<button type="button" class="chip" aria-pressed="${k===tipo}" data-a="mtype:${k}">${n}</button>`).join('')}</div><input type="hidden" name="tipo" id="mTipo" value="${tipo}">
-  <label class="fld"><span>Valor</span><input name="valor" id="mVal" type="number" inputmode="decimal" step="any" min="0.01" required placeholder="0,00"></label>
-  <label class="fld"><span>Descrição</span><input name="desc" maxlength="120" placeholder="Ex.: Bolsa vendida na feira"></label>
-  <div class="grid2"><label class="fld"><span>Produto vendido (opcional)</span><select name="prodId"><option value="">—</option>${S.products.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select><small>Ajuda no custo dos vendidos.</small></label><label class="fld"><span>Quantidade</span><input name="qtd" type="number" min="1" value="1"></label></div>
-  ${ofSelect('of',defOf())}<label class="fld"><span>Data</span><input name="data" type="date" value="${TODAY()}"></label>
-  <div id="mPrev" class="card" aria-live="polite">${prevMove(tipo,0,j)}</div><button class="btn full">Registrar</button></form>`}
-function prevMove(tipo,v,j){j=j||jars();
-  if(ENTR.includes(tipo)){const sp=splitOf(v||100);return `<b>${v?'Para onde vai esse dinheiro':'Exemplo com R$ 100'}</b>${bar(sp)}${splitLines(sp)}`}
-  if(tipo==='compra')return `Sai da caixinha <b>Materiais</b> (tem ${brl(j.mat)}).${v>j.mat?'<p class="out">Isso é mais do que está reservado para material.</p>':''}`;
-  if(tipo==='despesa')return `Sai da caixinha <b>Reserva do ateliê</b> (tem ${brl(j.atl)}).${v>j.atl?'<p class="out">Isso é mais do que está na reserva.</p>':''}`;
-  return `Sai do <b>seu bolso</b> (tem ${brl(j.eu)} disponíveis).${v>j.eu?'<p class="out">Isso é mais do que está disponível. Vai usar dinheiro do ateliê.</p>':''}`}
 function msgTexts(o){const p=S.profile,n=first(o.cliente),f=falta(o),sig=`\n\n${p.nome} · ${p.loja}`;return{
   'Pedido recebido':`Oi, ${n}! Recebi seu pedido de ${o.qtd}x ${o.produto}. Vou conferir os detalhes e já te confirmo prazo e valor. Obrigada pela confiança!`+sig,
   'Orçamento':`Oi, ${n}! Seu orçamento: ${o.qtd}x ${o.produto}, total ${brl(o.valor)}. Entrega até ${fd(o.prazo)}. Para começar, peço um sinal de ${brl(o.valor/2)} pelo PIX ${p.pix}.`+sig,
@@ -1056,8 +1051,8 @@ const A={
  msg:id=>msgSheet(id),
  msgK:a=>{const [id,...k]=a.split(':');msgSheet(id,k.join(':'))},
  copyT:()=>copy($('#msgT').value),
- newMove:t=>openSheet('Registrar dinheiro',moveForm(t||'venda')),
- mtype:t=>{$('#mTipo').value=t;document.querySelectorAll('[data-a^="mtype:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='mtype:'+t));upPrev()},
+ newMove:t=>openSheet(musNow()?'Registrar na música':'Registrar dinheiro',moveForm(t||(musNow()?'rua':'venda'))),
+ mtype:t=>{const of=$('#shb select[data-mof]')?.value,v=$('#mVal')?.value;$('#shb').innerHTML=moveForm(t,of);const m=$('#mVal');if(m&&v&&m.type!=='hidden'){m.value=v;upPrev()}},
  delMove:id=>ask('Apagar este registro? As caixinhas serão recalculadas.','Apagar',()=>{S.moves=S.moves.filter(m=>m.id!==id);save();render();toast('Registro apagado')}),
  hp:p=>{UI.hp=p;UI.f=null;render()},
  splitCfg:()=>{const p=S.split;openSheet('Minha divisão',`<form data-f="split"><p class="mut">Você decide. Não existe porcentagem certa para todo mundo.</p>${[['mat','Materiais e reposição'],['atl','Reserva do ateliê'],['tax','Taxas']].map(([k,l])=>`<label class="fld"><span>${l}: <output id="o_${k}">${p[k]}</output>%</span><input type="range" name="${k}" min="0" max="60" value="${p[k]}" data-sp="${k}"></label>`).join('')}<div id="spPrev" class="card">${bar(splitOf(100))}${splitLines(splitOf(100))}</div><button class="btn full">Salvar divisão</button></form>`)},
@@ -1121,7 +1116,7 @@ const A={
  copyPix:()=>copy(PIX_COPIA),
  mode:m=>{S.mode=m;if(m==='coletivo'&&!S.com){toast('Reinicie a demonstração para ver um coletivo de exemplo');S.mode='individual'}save();render()},
  useOf:id=>{S.ofSel=id;save();A.go('hoje');toast('Mostrando só: '+OF(id).nome)},
- editOf:id=>{const o=id?OF(id):{nome:'',cor:'#a8431c'};openSheet(id?'Editar ofício':'Novo ofício',`<form data-f="of" data-id="${id||''}"><label class="fld"><span>Nome da atividade</span><input name="nome" required maxlength="40" value="${esc(o.nome)}" placeholder="Ex.: Crochê, Cerâmica, Bonecas"></label><label class="fld"><span>Cor</span><select name="cor">${[['#a8431c','Terracota'],['#6d2c6f','Ameixa'],['#2f6b45','Verde folha'],['#c98a12','Amarelo ouro'],['#2d5f8a','Azul'],['#8a3b5c','Vinho']].map(([c,n])=>`<option value="${c}" ${o.cor===c?'selected':''}>${n}</option>`).join('')}</select></label><button class="btn full">Salvar</button>${id&&S.oficios.length>1?`<button type="button" class="btn danger full" data-a="delOf:${id}" style="margin-top:10px">Apagar ofício</button>`:''}</form>`)},
+ editOf:id=>{const o=id?OF(id):{nome:'',cor:'#a8431c'};openSheet(id?'Editar ofício':'Novo ofício',`<form data-f="of" data-id="${id||''}"><label class="fld"><span>Nome da atividade</span><input name="nome" required maxlength="40" value="${esc(o.nome)}" placeholder="Ex.: Crochê, Sax nas ruas, Caricatura"></label><label class="fld"><span>Área</span><select name="area">${Object.entries(AREAS).map(([k,n])=>`<option value="${k}" ${(id?areaOf(id):'artesanato')===k?'selected':''}>${n}</option>`).join('')}</select><small>Música mostra só campos de música: ganho na rua (dinheiro + PIX), cachês, shows e equipamento.</small></label><label class="fld"><span>Cor</span><select name="cor">${[['#a8431c','Terracota'],['#6d2c6f','Ameixa'],['#2f6b45','Verde folha'],['#c98a12','Amarelo ouro'],['#2d5f8a','Azul'],['#8a3b5c','Vinho']].map(([c,n])=>`<option value="${c}" ${o.cor===c?'selected':''}>${n}</option>`).join('')}</select></label><button class="btn full">Salvar</button>${id&&S.oficios.length>1?`<button type="button" class="btn danger full" data-a="delOf:${id}" style="margin-top:10px">Apagar ofício</button>`:''}</form>`)},
  delOf:id=>{const used=[...S.products,...S.orders,...S.moves].some(x=>x.of===id);if(used){toast('Este ofício tem registros. Mova-os antes de apagar.');return}ask('Apagar este ofício?','Apagar',()=>{S.oficios=S.oficios.filter(o=>o.id!==id);if(S.ofSel===id)S.ofSel='todos';save();render()})},
  calm:d=>{UI.cm0+= +d;render()},
  day:d=>{UI.day=d;render()},
@@ -1184,8 +1179,10 @@ const F={
      if(d.ib){if(d.ib.startsWith('q:')){const q=S.quotes.find(x=>x.id===d.ib.slice(2));if(q)q.orderId=o.id}else{const i=S.inbox.find(x=>x.id===d.ib);if(i)i.status='virou-pedido'}}
      if(o.pago>0)addMove('sinal',o.pago,`Sinal — ${o.cliente}`,null,{of:o.of});toast(o.pago>0?'Encomenda criada e sinal dividido nas caixinhas':'Encomenda criada')}
    save();closeSheet();render()},
- move:d=>{const v=+d.valor,j=jars();const doIt=()=>{const extra={of:d.of};if(d.prodId){extra.prodId=d.prodId;extra.qtd=+d.qtd||1}const m=addMove(d.tipo,v,d.desc,d.data,extra);closeSheet();render();toast(m.sp?`Registrado! ${brl(m.sp.eu)} foi para o seu bolso.`:'Registrado')};
-   if(d.tipo==='retirada'&&v>j.eu)ask(`Você está tirando ${brl(v)}, mas o seu bolso tem ${brl(j.eu)}. A diferença sai do dinheiro do ateliê. Continuar?`,'Continuar',doIt);else doIt()},
+ move:d=>{let v=+d.valor;if(d.tipo==='rua')v=(+d.din||0)+(+d.pix||0);if(!(v>0)){toast('Coloque quanto entrou.');return}const j=jars();const doIt=()=>{const extra={of:d.of};if(d.prodId){extra.prodId=d.prodId;extra.qtd=+d.qtd||1}
+   if(d.tipo==='rua')Object.assign(extra,{din:+d.din||0,pix:+d.pix||0,local:d.local||'',horas:+d.horas||0});if(d.tipo==='equip')Object.assign(extra,{cat:d.cat,loja:d.loja||''});if(d.showId){extra.showId=d.showId;const x=(S.shows||[]).find(y=>y.id===d.showId);if(x)x.pago=true}
+   const desc=d.desc||(d.tipo==='rua'?'Rua'+(d.local?' — '+d.local:''):d.tipo==='equip'?MUS_CAT[d.cat]:'');const m=addMove(d.tipo,v,desc,d.data,extra);closeSheet();render();toast(d.tipo==='rua'?`Registrado ${brl(v)}: ${brl(extra.din)} em dinheiro + ${brl(extra.pix)} no PIX.`:m.sp?`Registrado! ${brl(m.sp.eu)} foi para o seu bolso.`:'Registrado')};
+   if(d.tipo==='retirada'&&v>j.eu)ask(`Você está tirando ${brl(v)}, mas o seu bolso tem ${brl(j.eu)}. A diferença sai do dinheiro do negócio. Continuar?`,'Continuar',doIt);else doIt()},
  receber:(d,f)=>{const o=S.orders.find(x=>x.id===f.dataset.id),v=Math.min(+d.v,falta(o));o.pago=(o.pago||0)+v;addMove('recebimento',v,`${o.produto} — ${o.cliente}`,null,{of:o.of});closeSheet();render();toast(`Recebido ${brl(v)} e dividido nas caixinhas`)},
  split:d=>{const s={mat:+d.mat,atl:+d.atl,tax:+d.tax};if(s.mat+s.atl+s.tax>95){toast('Deixe pelo menos 5% para você.');return}S.split=s;save();closeSheet();render();toast('Divisão salva. Vale para as próximas entradas.')},
  calcNext:()=>{const i=$('#cIn');if(i){const v=i.value.trim();if(i.dataset.c==='nome'&&!v){toast('Escreva o nome para continuar');i.focus();return}UI.c[i.dataset.c]=v}UI.c.step++;render()},
@@ -1235,12 +1232,193 @@ const F={
     <div class="grid2"><label class="fld"><span>Data pedida</span><input name="data" type="date" value="${r.data}"></label><label class="fld"><span>Valor estimado</span><input name="valor" type="number" step="any" min="0" value="${r.valor||''}"></label></div>
     <button class="btn full">Guardar em “Chegando”</button><p class="note">Confira sempre: a leitura automática pode errar.</p></form>`)},
  waSave:d=>{let itens=[];try{itens=JSON.parse(d.itens)}catch(e){}S.inbox.unshift({id:uid(),origem:'WhatsApp',nome:d.nome,contato:d.contato,texto:d.txt,itens,data:d.data,valor:+d.valor||0,status:'novo',criado:TODAY()});save();closeSheet();A.go('hoje');toast('Pedido guardado. Transforme em encomenda ou orçamento.')},
- of:(d,f)=>{const id=f.dataset.id;if(id)Object.assign(OF(id),{nome:d.nome,cor:d.cor});else S.oficios.push({id:uid(),nome:d.nome,cor:d.cor});save();closeSheet();render();toast('Ofício salvo')},
+ of:(d,f)=>{const id=f.dataset.id;if(id)Object.assign(OF(id),{nome:d.nome,cor:d.cor,area:d.area});else S.oficios.push({id:uid(),nome:d.nome,cor:d.cor,area:d.area});save();closeSheet();render();toast('Ofício salvo')},
  pin:async d=>{if(d.a!==d.b){toast('Os PINs não são iguais');return}if(!/^\d{4,8}$/.test(d.a)){toast('Use de 4 a 8 números');return}SALT=crypto.getRandomValues(new Uint8Array(16));CK=await derive(d.a,SALT);S.lock={on:true,auto:5};await persist();closeSheet();render();toast('Proteção ativada. Dados criptografados.')}
 };
 
+/* ================= ÁREAS, MÚSICA, SHOWS, POSTS, BANDAS E PÁGINA PÚBLICA ================= */
+const AREAS={artesanato:'Artesanato e trabalhos manuais',musica:'Música (rua, shows, banda, aulas de instrumento)',arte:'Artes visuais (caricatura, mural, pintura)',aulas:'Aulas e oficinas',conteudo:'Conteúdo digital (YouTube, redes)',outro:'Outra área'};
+const MUS_RE=/sax|m[uú]sic|banda|show|viol[aã]o|guitarr|cant[oa]|vocal|bateri|percuss|teclad|piano|orquestr|pagode|samba|\bdj\b|coral|instrument|trompet|flaut|baixo|cavaq|rock|forr[oó]|choro/i;
+const areaOf=id=>{const o=OF(id);if(!o)return 'artesanato';return o.area||(MUS_RE.test(o.nome)?'musica':'artesanato')};
+const isMusOf=id=>areaOf(id)==='musica';
+const musNow=()=>!!S&&S.ofSel!=='todos'&&isMusOf(S.ofSel);
+const musOfs=()=>S.oficios.filter(o=>isMusOf(o.id));
+const temMusica=()=>musOfs().length>0;
+const TIPOS_MUS=['rua','cache','equip','retirada'];
+const TIPOS_ART=['venda','sinal','recebimento','curso','feira','despesa','compra','retirada'];
+const MUS_CAT={instrumento:'Conserto do instrumento',regulagem:'Regulagem / luthier',palheta:'Palhetas, cordas, baquetas',som:'Caixa de som',mesa:'Mesa de som',microfone:'Microfone',cabos:'Cabos, pedestais e acessórios',transporte:'Transporte e estacionamento',divulgacao:'Divulgação e impressos',outro:'Outro gasto da música'};
+const SHOW_ST={proposta:'Proposta',confirmado:'Confirmado',realizado:'Realizado',cancelado:'Cancelado'};
+const JNM={mat:['Equipamento e manutenção','Instrumento, palhetas, som, luthier'],atl:['Reserva da música','Transporte, divulgação, imprevistos'],tax:['Taxas','Maquininha, aplicativo'],eu:['Seu bolso / casa','Pode retirar com tranquilidade']};
+const jn=()=>musNow()?JNM:JN;
+const mapsUrl=s=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(s);
+const telNum=s=>String(s||'').replace(/\D/g,'');
+const waNum=s=>{const n=telNum(s);return n.length>=10&&!n.startsWith('55')?'55'+n:n};
+const diaExt=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+const ensureMus=()=>{if(!S.shows)S.shows=[];if(!S.pub)S.pub={on:false,agenda:true,produtos:true,whats:true,bio:''}};
+function pubUrl(slug){return (CFG.site||location.origin+'/').replace(/\/?$/,'/')+'p.html?u='+encodeURIComponent(slug||S.pub.slug||'')}
+
+/* ---- formulário de dinheiro por área ---- */
+function moveForm(tipo,ofId){ofId=ofId||defOf();const mus=isMusOf(ofId),lista=mus?TIPOS_MUS:TIPOS_ART;if(!lista.includes(tipo))tipo=mus?'rua':'venda';const j=jars();
+  const valor=`<label class="fld"><span>Valor</span><input name="valor" id="mVal" type="number" inputmode="decimal" step="any" min="0.01" required placeholder="0,00"></label>`;
+  let campos='';
+  if(tipo==='rua')campos=`<p class="mut">Some o que entrou no chapéu/case e o que caiu no PIX.</p><div class="grid2"><label class="fld"><span>Em dinheiro</span><input name="din" id="mDin" type="number" inputmode="decimal" step="any" min="0" placeholder="0,00"></label><label class="fld"><span>No PIX</span><input name="pix" id="mPix" type="number" inputmode="decimal" step="any" min="0" placeholder="0,00"></label></div><p id="mSoma" class="note" aria-live="polite"><b>Total: ${brl(0)}</b></p><input type="hidden" name="valor" id="mVal" value="0">
+    <label class="fld"><span>Onde você tocou</span><input name="local" maxlength="80" placeholder="Ex.: Rua da Praia, Centro Histórico"></label><label class="fld"><span>Quanto tempo tocou (horas, se quiser)</span><input name="horas" type="number" inputmode="decimal" step="0.5" min="0" placeholder="Ex.: 3"></label>`;
+  else if(tipo==='cache'){const sh=S.shows.filter(x=>x.of===ofId||!x.of).sort((a,b)=>a.data<b.data?1:-1).slice(0,20);campos=valor+`<label class="fld"><span>De qual show (opcional)</span><select name="showId"><option value="">—</option>${sh.map(x=>`<option value="${x.id}">${esc(x.evento)} · ${fd(x.data)}</option>`).join('')}</select></label><label class="fld"><span>Descrição</span><input name="desc" maxlength="120" placeholder="Ex.: Cachê do casamento no sábado"></label>`}
+  else if(tipo==='equip')campos=`<label class="fld"><span>Com o quê?</span><select name="cat">${Object.entries(MUS_CAT).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>`+valor+`<label class="fld"><span>Detalhe (opcional)</span><input name="desc" maxlength="120" placeholder="Ex.: Caixa de palhetas nº 3"></label><label class="fld"><span>Onde comprou / quem fez (opcional)</span><input name="loja" maxlength="60" placeholder="Ex.: Luthier do Bom Fim"></label>`;
+  else if(tipo==='retirada')campos=valor+`<label class="fld"><span>Descrição</span><input name="desc" maxlength="120" placeholder="Ex.: Mercado da semana"></label>`;
+  else campos=valor+`<label class="fld"><span>Descrição</span><input name="desc" maxlength="120" placeholder="Ex.: Bolsa vendida na feira"></label>${['venda','feira'].includes(tipo)&&S.products.length?`<div class="grid2"><label class="fld"><span>Produto vendido (opcional)</span><select name="prodId"><option value="">—</option>${S.products.filter(p=>!p.of||p.of===ofId).map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select><small>Ajuda no custo dos vendidos.</small></label><label class="fld"><span>Quantidade</span><input name="qtd" type="number" min="1" value="1"></label></div>`:''}`;
+  return `<form data-f="move"><label class="fld"><span>Ofício</span><select name="of" data-mof>${S.oficios.map(o=>`<option value="${o.id}" ${o.id===ofId?'selected':''}>${esc(o.nome)}</option>`).join('')}</select></label>
+  <div class="chips" role="group" aria-label="O que aconteceu">${lista.map(k=>`<button type="button" class="chip" aria-pressed="${k===tipo}" data-a="mtype:${k}">${TIPOS[k]}</button>`).join('')}</div><input type="hidden" name="tipo" id="mTipo" value="${tipo}">
+  ${campos}<label class="fld"><span>Data</span><input name="data" type="date" value="${TODAY()}"></label>
+  <div id="mPrev" class="card" aria-live="polite">${prevMove(tipo,0,j)}</div><button class="btn full">Registrar</button></form>`}
+function prevMove(tipo,v,j){j=j||jars();
+  if(ENTR.includes(tipo)){const sp=splitOf(v||100);return `<b>${v?'Para onde vai esse dinheiro':'Exemplo com R$ 100'}</b>${bar(sp)}${splitLines(sp)}`}
+  if(tipo==='compra')return `Sai da caixinha <b>Materiais</b> (tem ${brl(j.mat)}).${v>j.mat?'<p class="out">Isso é mais do que está reservado para material.</p>':''}`;
+  if(tipo==='equip')return `Sai da caixinha <b>Equipamento e manutenção</b> (tem ${brl(j.mat)}).${v>j.mat?'<p class="out">Isso é mais do que está reservado para equipamento.</p>':''}`;
+  if(tipo==='despesa')return `Sai da caixinha <b>Reserva do ateliê</b> (tem ${brl(j.atl)}).${v>j.atl?'<p class="out">Isso é mais do que está na reserva.</p>':''}`;
+  return `Sai do <b>seu bolso</b> (tem ${brl(j.eu)} disponíveis).${v>j.eu?'<p class="out">Isso é mais do que está disponível. Vai usar dinheiro do negócio.</p>':''}`}
+function upPrev(){const p=$('#mPrev'),t=$('#mTipo');if(!p)return;let v=+($('#mVal')?.value||0);
+  if($('#mDin')){v=(+$('#mDin').value||0)+(+$('#mPix').value||0);$('#mVal').value=v;$('#mSoma').innerHTML=`<b>Total: ${brl(v)}</b> · ${brl(+$('#mDin').value||0)} em dinheiro + ${brl(+$('#mPix').value||0)} no PIX`}
+  p.innerHTML=prevMove(t?t.value:'recebimento',v)}
+document.addEventListener('input',e=>{if(S&&(e.target.id==='mDin'||e.target.id==='mPix'))upPrev()});
+document.addEventListener('change',e=>{const t=e.target;if(!S)return;
+  if(t.dataset.mof!==undefined){$('#shb').innerHTML=moveForm('',t.value)}
+  if(t.dataset.pubk){S.pub[t.dataset.pubk]=t.type==='checkbox'?t.checked:t.value;save()}});
+
+/* ---- tela da música ---- */
+function musStats(of,period){const r={rua:0,din:0,pix:0,cache:0,gas:0,horas:0,n:0};S.moves.filter(m=>(of?m.of===of:musOfs().some(o=>o.id===m.of))&&inPeriod(m.data,period)).forEach(m=>{if(m.tipo==='rua'){r.rua+=m.valor;r.din+=+m.din||0;r.pix+=+m.pix||0;r.horas+=+m.horas||0;r.n++}else if(m.tipo==='cache')r.cache+=m.valor;else if(m.tipo==='equip')r.gas+=m.valor});return r}
+const proxShows=(of)=>S.shows.filter(x=>x.data>=TODAY()&&x.status!=='cancelado'&&(!of||x.of===of)).sort((a,b)=>(a.data+(a.hora||''))<(b.data+(b.hora||''))?-1:1);
+function showCard(x,compact){const end=x.endereco||x.local;return `<div class="card show"><div class="row" style="align-items:flex-start"><div class="dt"><b>${new Date(x.data+'T12:00').getDate()}</b><span>${new Date(x.data+'T12:00').toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</span></div><div class="sp"><h3>${esc(x.evento)}</h3><span class="mut">${esc(diaExt(x.data))}${x.hora?' · '+esc(x.hora):''}</span><br><span class="mut">${esc(x.local||'')}</span><div style="margin-top:6px"><span class="tag">${SHOW_ST[x.status]||'Confirmado'}</span> <span class="tag" style="background:${x.publico?'#2f6b45':'#7d6f77'};color:#fff">${x.publico?'Público':'Particular'}</span>${x.cache?` <span class="tag">${brl(+x.cache)}</span>`:''}</div></div></div>
+  ${compact?'':`<div class="grid2" style="margin-top:10px">${end?`<a class="btn ghost sm" href="${mapsUrl(end)}" target="_blank" rel="noopener">Como chegar (Maps)</a>`:''}${x.tel?`<a class="btn ghost sm" href="https://wa.me/${waNum(x.tel)}" target="_blank" rel="noopener">Contato: ${esc(x.contato||'evento')}</a>`:''}<button class="btn sm" data-a="postShow:${x.id}">Criar post</button><button class="btn ghost sm" data-a="editShow:${x.id}">Editar</button>${x.status!=='cancelado'&&x.cache&&!x.pago?`<button class="btn sun sm" data-a="cacheShow:${x.id}">Recebi o cachê</button>`:''}</div>`}</div>`}
+V.musica=()=>{ensureMus();const of=musNow()?S.ofSel:(musOfs()[0]?.id||'');const o=OF(of);
+  if(!o)return head('Música e shows')+`<div class="wrap"><div class="card"><h3>Você ainda não tem um ofício de música</h3><p>Crie um ofício como <b>Sax nas ruas</b>, <b>Banda</b> ou <b>Voz e violão</b> e escolha a área <b>Música</b>. Ele terá campos só da música: ganho na rua (dinheiro + PIX), cachês, shows e gastos com equipamento.</p><button class="btn full" data-a="editOf:">+ Criar ofício de música</button></div></div>`;
+  const ms=musStats(of,'mes'),ps=proxShows(of),vh=ms.horas?ms.rua/ms.horas:0;
+  const hist=S.moves.filter(m=>m.of===of&&['rua','cache','equip','retirada'].includes(m.tipo)).sort((a,b)=>a.data<b.data?1:-1).slice(0,12);
+  return `<section class="hero pat"><p class="hi">Música · ${esc(o.nome)}</p><h1>Seu palco, organizado</h1>
+   ${(ms.rua+ms.cache)>0?`<div class="sum"><div><span>Rua este mês</span><b>${brl(ms.rua)}</b></div><div><span>Cachês este mês</span><b>${brl(ms.cache)}</b></div></div>`:`<p class="sumvazio">Registre seu primeiro ganho na rua ou cachê e aqui aparece o resumo do mês.</p>`}</section>
+  <div class="wrap"><div class="qa" style="margin-top:14px">
+    <button data-a="newMove:rua">${ICON.dinheiro}Ganho na rua</button><button data-a="newShow">${ICON.agenda}Marcar show</button>
+    <button data-a="newMove:cache">${ICON.venda}Recebi cachê</button><button data-a="newMove:equip">${ICON.box}Gasto da música</button></div>
+   <div class="cols"><div>
+    <div class="card"><h3>Próximos shows</h3>${ps.length?ps.slice(0,4).map(x=>showCard(x)).join(''):'<p class="empty">Nenhum show marcado. Toque em “Marcar show”.</p>'}${S.shows.length>ps.length?`<button class="btn ghost sm full" data-a="go:shows">Ver todos os shows</button>`:''}</div></div>
+    <div><div class="card"><h3>Este mês</h3><div class="kv"><span>Na rua (dinheiro)</span><b class="in">${brl(ms.din)}</b></div><div class="kv"><span>Na rua (PIX)</span><b class="in">${brl(ms.pix)}</b></div><div class="kv"><span>Cachês</span><b class="in">${brl(ms.cache)}</b></div><div class="kv"><span>Gastos com equipamento</span><b class="out">− ${brl(ms.gas)}</b></div>${vh?`<div class="kv"><span>Sua hora na rua rendeu</span><b>${brl(vh)}/h</b></div>`:''}</div>
+     <div class="card"><h3>Divulgação</h3><p class="mut">Sua página profissional com agenda aberta para ser contratado, e posts prontos para Instagram, TikTok e YouTube.</p><div class="grid2"><button class="btn" data-a="go:pagina">Minha página</button><button class="btn ghost" data-a="go:bandas">Minha banda</button></div></div>
+     <div class="card"><h3>Últimos registros</h3>${hist.length?hist.map(m=>`<div class="li"><div class="t"><b>${esc(m.desc)}</b><span class="mut">${TIPOS[m.tipo]}${m.tipo==='rua'?` (${brl(+m.din||0)} + PIX ${brl(+m.pix||0)})`:m.tipo==='equip'&&m.cat?' · '+MUS_CAT[m.cat]:''} · ${fd(m.data)}</span></div><div class="money ${m.sp?'in':'out'}">${m.sp?'+':'−'} ${brl(m.valor)}</div></div>`).join(''):'<p class="empty">Nada ainda.</p>'}</div></div></div></div>`};
+V.shows=()=>{ensureMus();const fut=proxShows(musNow()?S.ofSel:''),pas=S.shows.filter(x=>x.data<TODAY()||x.status==='cancelado').sort((a,b)=>a.data<b.data?1:-1);
+  return head('Shows','musica')+`<div class="wrap"><button class="btn full" data-a="newShow">+ Marcar show</button><h2 style="margin-top:16px">Próximos</h2>${fut.length?fut.map(x=>showCard(x)).join(''):'<p class="empty">Nenhum show marcado.</p>'}${pas.length?`<h2 style="margin-top:16px">Anteriores</h2>${pas.map(x=>showCard(x,true)).join('')}`:''}</div>`};
+
+function showForm(x,d){x=x||{evento:'',data:d||TODAY(),hora:'',local:'',endereco:'',contato:'',tel:'',cache:'',status:'confirmado',publico:true,obs:'',of:musNow()?S.ofSel:(musOfs()[0]?.id||defOf())};
+  return `<form data-f="show" data-id="${x.id||''}"><label class="fld"><span>Nome do evento</span><input name="evento" required maxlength="80" value="${esc(x.evento)}" placeholder="Ex.: Sarau no Bom Fim"></label>
+  <div class="grid2"><label class="fld"><span>Data</span><input name="data" type="date" required value="${x.data}"></label><label class="fld"><span>Horário</span><input name="hora" type="time" value="${esc(x.hora)}"></label></div>
+  <label class="fld"><span>Local</span><input name="local" maxlength="80" value="${esc(x.local)}" placeholder="Ex.: Bar do Beco"></label>
+  <label class="fld"><span>Endereço (para o Google Maps)</span><input name="endereco" maxlength="140" value="${esc(x.endereco)}" placeholder="Rua, número, bairro, cidade"></label>
+  <div class="grid2"><label class="fld"><span>Contato do evento</span><input name="contato" maxlength="60" value="${esc(x.contato)}" placeholder="Nome"></label><label class="fld"><span>Telefone do contato</span><input name="tel" type="tel" inputmode="tel" maxlength="20" value="${esc(x.tel)}" placeholder="(51) 9...."></label></div>
+  <div class="grid2"><label class="fld"><span>Cachê combinado</span><input name="cache" type="number" inputmode="decimal" step="any" min="0" value="${x.cache||''}" placeholder="0,00"></label><label class="fld"><span>Situação</span><select name="status">${Object.entries(SHOW_ST).map(([k,n])=>`<option value="${k}" ${x.status===k?'selected':''}>${n}</option>`).join('')}</select></label></div>
+  <label class="fld"><span>Ofício</span><select name="of">${S.oficios.map(o=>`<option value="${o.id}" ${o.id===x.of?'selected':''}>${esc(o.nome)}</option>`).join('')}</select></label>
+  <label class="ck"><input type="checkbox" name="publico" ${x.publico?'checked':''}> <span><b>Evento público</b><br><small class="mut">Mostra nome, horário e local na sua página. Desmarcado, aparece só “data reservada”. O telefone do contato nunca aparece.</small></span></label>
+  <label class="fld"><span>Observações</span><textarea name="obs" rows="2" maxlength="300">${esc(x.obs)}</textarea></label>
+  <button class="btn full">${x.id?'Salvar show':'Marcar show'}</button>${x.id?`<button type="button" class="btn danger full" data-a="delShow:${x.id}" style="margin-top:10px">Apagar show</button>`:''}</form>`}
+
+/* ---- gerador de post ---- */
+const POST_F={story:[1080,1920,'Story / Reels / TikTok / Shorts'],feed:[1080,1350,'Feed do Instagram'],quad:[1080,1080,'Quadrado (Facebook)'],yt:[1280,720,'Capa do YouTube']};
+function wrapTxt(g,t,maxW){const w=String(t).split(/\s+/),out=[];let l='';w.forEach(p=>{const n=l?l+' '+p:p;if(g.measureText(n).width>maxW&&l){out.push(l);l=p}else l=n});if(l)out.push(l);return out}
+async function drawPost(x,fmt,artista){const [W,H]=POST_F[fmt];const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');try{await document.fonts.ready}catch(e){}
+  const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#4b1d50');gr.addColorStop(.6,'#6d2c6f');gr.addColorStop(1,'#a8431c');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const u=Math.min(W,H)/1080*(H/W>1.5?1.38:H/W>1.2?1.12:1);g.globalAlpha=.16;for(let i=0;i<14;i++){g.fillStyle=i%2?'#f2b33d':'#a8431c';g.beginPath();const s=(120+i*23)*u,px=(i*197)%W,py=(i*331)%H;g.moveTo(px,py);g.lineTo(px+s,py+s);g.lineTo(px-s,py+s);g.fill()}g.globalAlpha=1;
+  g.fillStyle='#f2b33d';g.beginPath();g.arc(W-150*u,170*u,110*u,0,7);g.fill();
+  const land=W>H,pad=80,maxW=land?W*0.62:W-pad*2;let y=land?120*u:(fmt==='story'?470:fmt==='feed'?190:150);
+  g.fillStyle='#f2b33d';g.font=`800 ${40*u}px Nunito,sans-serif`;g.fillText('AO VIVO',pad,y);y+=24*u;
+  g.fillStyle='#fff';g.font=`800 ${(land?64:78)*u}px "Baloo 2",sans-serif`;wrapTxt(g,artista,maxW).slice(0,2).forEach(l=>{y+=(land?64:80)*u;g.fillText(l,pad,y)});
+  y+=(land?24:40)*u;g.fillStyle='#f7ecdf';g.font=`700 ${(land?48:60)*u}px "Baloo 2",sans-serif`;wrapTxt(g,x.evento,maxW).slice(0,3).forEach(l=>{y+=(land?52:66)*u;g.fillText(l,pad,y)});
+  y+=(land?40:70)*u;g.fillStyle='#f2b33d';g.fillRect(pad,y,land?560:W-pad*2,(land?150:190)*u);g.fillStyle='#2b1428';
+  const dt=new Date(x.data+'T12:00');g.font=`800 ${(land?46:56)*u}px "Baloo 2",sans-serif`;g.fillText(dt.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'').toUpperCase()+(x.hora?' · '+x.hora:''),pad+30*u,y+(land?62:76)*u);
+  g.font=`700 ${(land?30:38)*u}px Nunito,sans-serif`;wrapTxt(g,x.local||'',(land?400:W-pad*2-60*u)).slice(0,1).forEach(l=>g.fillText(l,pad+30*u,y+(land?118:142)*u));
+  g.fillStyle='rgba(255,255,255,.85)';g.font=`700 ${30*u}px Nunito,sans-serif`;g.fillText(S.pub&&S.pub.on&&S.pub.slug?'Agenda: '+pubUrl().replace(/^https?:\/\//,''):'Feito com NÃNA - Artes e Ofícios',pad,H-pad);
+  return c}
+function postCaption(x,artista){const tags=['#musicaaovivo','#'+norm(S.profile.cidade||'portoalegre').replace(/[^a-z]/g,''),...(OF(x.of)?.nome||'').split(/\s+/).filter(w=>w.length>3).map(w=>'#'+norm(w).replace(/[^a-z0-9]/g,'')).slice(0,3),'#showaovivo','#agendacultural'];
+  return `${artista} AO VIVO\n${x.evento}\n📅 ${diaExt(x.data)}${x.hora?' às '+x.hora:''}\n📍 ${x.local||''}${x.endereco?' — '+x.endereco:''}\n\nVem curtir com a gente! Marque quem vai junto.${S.pub&&S.pub.on&&S.pub.slug?'\nAgenda e contratações: '+pubUrl():''}\n\n${[...new Set(tags)].join(' ')}`}
+let POST_C=null;
+async function postSheet(x,artista){artista=artista||S.profile.nome;openSheet('Post do show',`<p class="mut">Escolha o formato. A mesma arte serve para Instagram, TikTok, YouTube e WhatsApp.</p><div class="chips" role="group" aria-label="Formato">${Object.entries(POST_F).map(([k,v],i)=>`<button type="button" class="chip" aria-pressed="${i===0}" data-a="postFmt:${k}">${v[2]}</button>`).join('')}</div><div id="postPrev" style="text-align:center;margin:10px 0"></div><div class="grid2"><button class="btn" data-a="postSave">Baixar imagem</button><button class="btn ghost" data-a="postShare">Compartilhar</button></div><label class="fld" style="margin-top:12px"><span>Legenda pronta</span><textarea id="postTxt" rows="8">${esc(postCaption(x,artista))}</textarea></label><button class="btn ghost full" data-a="postCopy">Copiar legenda</button><p class="note">O Nãna não publica sozinho nas redes: você baixa ou compartilha a arte e cola a legenda no app que quiser.</p>`);
+  UI.post={x,artista};await postFmt('story')}
+async function postFmt(f){UI.post.f=f;document.querySelectorAll('[data-a^="postFmt:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='postFmt:'+f));POST_C=await drawPost(UI.post.x,f,UI.post.artista);const p=$('#postPrev');if(p)p.innerHTML=`<img src="${POST_C.toDataURL('image/jpeg',.85)}" alt="Prévia do post: ${esc(UI.post.x.evento)}" style="max-width:100%;max-height:52vh;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.2)">`}
+const postName=()=>norm(UI.post.x.evento).replace(/[^a-z0-9]+/g,'-').slice(0,40)+'-'+UI.post.f+'.jpg';
+
+/* ---- página pública ---- */
+function pubDados(){const p=S.profile,pb=S.pub,lim=iso(new Date(Date.now()+200*864e5));const ag=[];
+  if(pb.agenda){S.shows.filter(x=>x.status!=='cancelado'&&x.data>=TODAY()&&x.data<=lim).forEach(x=>ag.push(x.publico?{d:x.data,h:x.hora||'',t:x.evento,l:x.local||'',tipo:'Show'}:{d:x.data,priv:1}));
+    S.appts.filter(x=>x.data>=TODAY()&&x.data<=lim).forEach(x=>ag.push({d:x.data,priv:1}));
+    S.events.filter(x=>x.data>=TODAY()&&x.data<=lim).forEach(x=>ag.push({d:x.data,t:x.nome,l:x.local||'',tipo:'Feira'}));
+    S.courses.filter(x=>x.data>=TODAY()&&x.data<=lim).forEach(x=>ag.push({d:x.data,h:x.hora||'',t:x.nome,l:x.local||'',tipo:'Oficina'}))}
+  const prods=pb.produtos?S.products.filter(x=>x.pub).slice(0,12).map(x=>({n:x.nome,p:+x.preco||0,c:x.cat||'',z:x.prazo||'',i:typeof x.img==='string'&&x.img.length<90000?x.img:''})):[];
+  return{nome:p.loja||p.nome,artista:p.nome,bio:pb.bio||p.bio||'',cidade:[p.bairro,p.cidade].filter(Boolean).join(' · '),whats:pb.whats?waNum(p.whats):'',areas:S.oficios.map(o=>({n:o.nome,a:areaOf(o.id)})),agenda:ag.sort((a,b)=>a.d<b.d?-1:1),produtos:prods,atualizado:new Date().toISOString()}}
+let pubT=null;
+async function pubSync(quiet){ensureMus();if(!S.pub.on||!S.pub.slug||!SB||!CONTA||CONTA.modo!=='nuvem')return false;
+  const r=await SB.from('paginas_publicas').upsert({usuario_id:CONTA.id,slug:S.pub.slug,dados:pubDados(),atualizado_em:new Date().toISOString()});
+  if(r.error){if(!quiet)toast(/duplicate|unique/i.test(r.error.message)?'Esse endereço já é de outra pessoa. Escolha outro.':'Não consegui publicar agora. Confira a internet.');return false}return true}
+const pubLater=()=>{clearTimeout(pubT);pubT=setTimeout(()=>pubSync(true),2500)};
+V.pagina=()=>{ensureMus();const pb=S.pub,nuvem=SB&&CONTA&&CONTA.modo==='nuvem';const slug=pb.slug||norm(S.profile.nome||'artista').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+  return head('Minha página profissional')+`<div class="wrap"><p class="mut">Uma página bonita para mandar o link no WhatsApp, Instagram e para quem quer contratar: apresentação, agenda aberta com os dias livres e ocupados, e seus produtos.</p>
+  ${nuvem?'':`<div class="alert r">${ICON.bell}<div class="t"><b>Entre com sua conta na nuvem</b><span>A página pública precisa da conta com e-mail e senha (a mesma em qualquer aparelho).</span></div></div>`}
+  <form data-f="pub" class="card"><label class="fld"><span>Endereço da página</span><input name="slug" required pattern="[a-z0-9][a-z0-9-]{2,40}" maxlength="41" value="${esc(slug)}" autocapitalize="none"><small>Só letras minúsculas, números e hífen. Fica: ${esc(pubUrl(slug).replace(/^https?:\/\//,''))}</small></label>
+   <label class="fld"><span>Apresentação</span><textarea name="bio" rows="4" maxlength="600" placeholder="Ex.: Saxofonista de Porto Alegre. Toco em casamentos, bares, eventos e na rua.">${esc(pb.bio||S.profile.bio||'')}</textarea></label>
+   <label class="ck"><input type="checkbox" name="agenda" ${pb.agenda!==false?'checked':''}> <span><b>Mostrar agenda aberta</b><br><small class="mut">Dias livres para contratar e dias ocupados. Eventos particulares aparecem só como “data reservada”.</small></span></label>
+   <label class="ck"><input type="checkbox" name="produtos" ${pb.produtos!==false?'checked':''}> <span><b>Mostrar produtos da vitrine</b></span></label>
+   <label class="ck"><input type="checkbox" name="whats" ${pb.whats!==false?'checked':''}> <span><b>Botão de WhatsApp para contratar</b><br><small class="mut">Usa o celular do seu perfil.</small></span></label>
+   <button class="btn full" ${nuvem?'':'disabled'}>${pb.on?'Atualizar página':'Publicar minha página'}</button></form>
+  ${pb.on?`<div class="card"><h3>Sua página está no ar</h3><p style="word-break:break-all"><a href="${pubUrl()}" target="_blank" rel="noopener">${esc(pubUrl())}</a></p><div class="grid2"><button class="btn" data-a="pubCopy">Copiar link</button><a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent('Conheça meu trabalho e minha agenda: '+pubUrl())}" target="_blank" rel="noopener">Mandar no WhatsApp</a></div><p class="note">A página se atualiza sozinha quando você marca ou muda um show.</p><button class="btn danger sm" data-a="pubOff" style="margin-top:8px">Tirar a página do ar</button></div>`:''}</div>`};
+
+/* ---- bandas (na nuvem) ---- */
+async function loadBandas(){if(!SB||!CONTA||CONTA.modo!=='nuvem'){UI.bandas={off:1};return}
+  const b=await SB.from('bandas').select('*').order('criado_em');if(b.error){UI.bandas={err:b.error.message};return}
+  const ids=b.data.map(x=>x.id);let m={data:[]},s={data:[]};if(ids.length){[m,s]=await Promise.all([SB.from('banda_membros').select('*').in('banda_id',ids),SB.from('banda_shows').select('*').in('banda_id',ids).order('data')])}
+  UI.bandas={list:b.data.map(x=>({...x,lider:x.lider===CONTA.id,membros:(m.data||[]).filter(y=>y.banda_id===x.id),shows:(s.data||[]).filter(y=>y.banda_id===x.id)}))}}
+const refreshBandas=async()=>{UI.bandas=null;if(location.hash==='#bandas')render()};
+V.bandas=()=>{const B=UI.bandas;if(!B){setTimeout(()=>loadBandas().then(()=>{if(location.hash==='#bandas')render()}),0);return head('Bandas e grupos','musica')+'<div class="wrap"><p class="empty">Carregando suas bandas…</p></div>'}
+  const top=head('Bandas e grupos','musica');
+  if(B.off)return top+`<div class="wrap"><div class="card"><h3>Entre com sua conta na nuvem</h3><p>Bandas ficam guardadas na nuvem para todos os integrantes verem, cada um no seu celular. Entre com e-mail e senha.</p></div></div>`;
+  if(B.err)return top+`<div class="wrap"><p class="empty">Não consegui carregar agora. ${esc(B.err)}</p><button class="btn full" data-a="bandReload">Tentar de novo</button></div>`;
+  return top+`<div class="wrap"><p class="mut">Para bandas, duplas, grupos de pagode, corais e orquestras. Quem tem plano cria a banda e adiciona cada integrante pelo e-mail. Cada integrante entra no Nãna com esse e-mail e vê a banda, os shows e os posts.</p>
+  <button class="btn full" data-a="newBand">+ Criar banda ou grupo</button>
+  ${B.list.length?B.list.map(b=>`<div class="card" style="border-top:6px solid var(--plum)"><div class="row"><h3 class="sp">${esc(b.nome)}</h3><span class="tag">${b.lider?'Você é líder':'Integrante'}</span></div>${b.estilo?`<p class="mut">${esc(b.estilo)}</p>`:''}
+   <h4 style="margin:12px 0 4px">Integrantes (${b.membros.length})</h4>${b.membros.length?b.membros.map(m=>`<div class="li"><div class="t"><b>${esc(m.nome||m.email)}</b><span class="mut">${esc(m.instrumento||'')}${m.nome?' · '+esc(m.email):''}</span></div>${b.lider?`<button class="btn ghost sm" data-a="delMembro:${b.id}|${esc(m.email)}" aria-label="Tirar ${esc(m.email)}">×</button>`:''}</div>`).join(''):'<p class="empty">Nenhum integrante ainda.</p>'}
+   ${b.lider?`<div class="grid2"><button class="btn ghost sm" data-a="newMembro:${b.id}">+ Integrante</button><button class="btn ghost sm" data-a="convBand:${b.id}">Convidar no WhatsApp</button></div>`:''}
+   <h4 style="margin:14px 0 4px">Shows da banda</h4>${b.shows.filter(x=>x.data>=TODAY()).map(x=>`<div class="li"><div class="t"><b>${esc(x.evento)}</b><span class="mut">${fd(x.data)}${x.hora?' · '+esc(x.hora):''} · ${esc(x.local||'')} · ${x.publico?'Público':'Particular'}</span></div>${x.endereco||x.local?`<a class="btn ghost sm" href="${mapsUrl(x.endereco||x.local)}" target="_blank" rel="noopener" aria-label="Como chegar">Maps</a>`:''}<button class="btn sm" data-a="postBShow:${b.id}|${x.id}">Post</button></div>`).join('')||'<p class="empty">Nenhum show marcado.</p>'}
+   ${b.lider?`<div class="grid2"><button class="btn sm" data-a="newBShow:${b.id}">+ Show da banda</button><button class="btn danger sm" data-a="delBand:${b.id}">Apagar banda</button></div>`:''}</div>`).join(''):'<p class="empty" style="margin-top:14px">Você ainda não faz parte de nenhuma banda.</p>'}</div>`};
+const bandById=id=>UI.bandas&&UI.bandas.list&&UI.bandas.list.find(b=>b.id===id);
+async function sbDo(p,ok){const r=await p;if(r.error){toast(/row-level|policy|permission/i.test(r.error.message)?'Só quem tem plano ativo (ou é líder) pode fazer isso.':/duplicate/i.test(r.error.message)?'Esse e-mail já está na banda.':'Não deu certo: '+r.error.message);return false}closeSheet();toast(ok);await refreshBandas();return true}
+
+Object.assign(A,{
+ newShow:d=>openSheet('Marcar show',showForm(null,d)),
+ editShow:id=>openSheet('Editar show',showForm(S.shows.find(x=>x.id===id))),
+ delShow:id=>ask('Apagar este show da agenda?','Apagar',()=>{S.shows=S.shows.filter(x=>x.id!==id);save();pubLater();render();toast('Show apagado')}),
+ cacheShow:id=>{const x=S.shows.find(y=>y.id===id);openSheet('Recebi o cachê',moveForm('cache',x.of));const f=$('#shb form');f.valor.value=x.cache;f.desc.value='Cachê — '+x.evento;f.showId.value=x.id;upPrev()},
+ postShow:id=>postSheet(S.shows.find(x=>x.id===id)),
+ postFmt:f=>postFmt(f),
+ postSave:()=>{if(!POST_C)return;const a=document.createElement('a');a.href=POST_C.toDataURL('image/jpeg',.92);a.download=postName();document.body.appendChild(a);a.click();a.remove();toast('Imagem baixada. Agora é só postar.')},
+ postShare:()=>{if(!POST_C)return;POST_C.toBlob(async b=>{const file=new File([b],postName(),{type:'image/jpeg'}),text=$('#postTxt').value;try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}}catch(e){if(e&&e.name==='AbortError')return}copy(text);A.postSave();toast('Legenda copiada e imagem baixada.')},'image/jpeg',.92)},
+ postCopy:()=>copy($('#postTxt').value),
+ pubCopy:()=>copy(pubUrl()),
+ pubOff:()=>ask('Tirar sua página pública do ar? Você pode publicar de novo quando quiser.','Tirar do ar',async()=>{if(SB&&CONTA)await SB.from('paginas_publicas').delete().eq('usuario_id',CONTA.id);S.pub.on=false;save();render();toast('Página fora do ar')}),
+ bandReload:()=>refreshBandas(),
+ newBand:()=>openSheet('Nova banda ou grupo',`<form data-f="banda"><label class="fld"><span>Nome da banda ou grupo</span><input name="nome" required maxlength="80" placeholder="Ex.: Pagode do Beco"></label><label class="fld"><span>Estilo (opcional)</span><input name="estilo" maxlength="60" placeholder="Ex.: Pagode, MPB, Orquestra de sopros"></label><button class="btn full">Criar</button></form>`),
+ newMembro:id=>openSheet('Adicionar integrante',`<form data-f="membro" data-id="${id}"><label class="fld"><span>E-mail do integrante</span><input name="email" type="email" required autocapitalize="none" placeholder="nome@email.com"><small>É com este e-mail que a pessoa entra no Nãna para ver a banda.</small></label><label class="fld"><span>Nome</span><input name="nome" maxlength="60"></label><label class="fld"><span>Função ou instrumento</span><input name="instrumento" maxlength="40" placeholder="Ex.: Vocal, Cavaquinho, Pandeiro"></label><button class="btn full">Adicionar</button></form>`),
+ delMembro:a=>{const [id,em]=a.split('|');ask(`Tirar ${esc(em)} da banda?`,'Tirar',()=>sbDo(SB.from('banda_membros').delete().eq('banda_id',id).eq('email',em),'Integrante removido'))},
+ delBand:id=>ask('Apagar a banda, os integrantes e os shows dela?','Apagar banda',()=>sbDo(SB.from('bandas').delete().eq('id',id),'Banda apagada')),
+ convBand:id=>{const b=bandById(id);const t=`Oi! Adicionei você na banda *${b.nome}* no app NÃNA - Artes e Ofícios. Lá você vê os integrantes, as datas dos shows e os posts.\n\nEntre com o mesmo e-mail que te passei: ${CFG.site}instalar.html`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')},
+ newBShow:id=>openSheet('Show da banda',showForm(null).replace('data-f="show" data-id=""',`data-f="bshow" data-id="${id}"`)),
+ postBShow:a=>{const [bid,sid]=a.split('|'),b=bandById(bid),x=b.shows.find(y=>y.id===sid);postSheet({evento:x.evento,data:x.data,hora:x.hora,local:x.local,endereco:x.endereco,of:''},b.nome)}
+});
+Object.assign(F,{
+ show:(d,f)=>{ensureMus();const id=f.dataset.id;const v={evento:d.evento.trim(),data:d.data,hora:d.hora,local:d.local,endereco:d.endereco,contato:d.contato,tel:d.tel,cache:+d.cache||0,status:d.status,publico:!!d.publico,obs:d.obs,of:d.of};
+   if(id)Object.assign(S.shows.find(x=>x.id===id),v);else{if(S.shows.some(x=>x.evento===v.evento&&x.data===v.data)){toast('Esse show já está marcado.');return}S.shows.push({id:uid(),...v})}
+   UI.day=d.data;save();pubLater();closeSheet();render();toast(id?'Show atualizado':'Show marcado na agenda')},
+ pub:async d=>{ensureMus();Object.assign(S.pub,{slug:d.slug.trim().toLowerCase(),bio:d.bio,agenda:!!d.agenda,produtos:!!d.produtos,whats:!!d.whats});const was=S.pub.on;S.pub.on=true;if(await pubSync()){save();render();toast(was?'Página atualizada':'Sua página está no ar!')}else{S.pub.on=was;save()}},
+ banda:d=>sbDo(SB.from('bandas').insert({nome:d.nome.trim(),estilo:d.estilo||''}),'Banda criada. Agora adicione os integrantes.'),
+ membro:(d,f)=>sbDo(SB.from('banda_membros').insert({banda_id:f.dataset.id,email:d.email.trim().toLowerCase(),nome:d.nome||'',instrumento:d.instrumento||''}),'Integrante adicionado'),
+ bshow:(d,f)=>sbDo(SB.from('banda_shows').insert({banda_id:f.dataset.id,evento:d.evento.trim(),data:d.data,hora:d.hora||'',local:d.local||'',endereco:d.endereco||'',contato_nome:d.contato||'',contato_tel:d.tel||'',cache:+d.cache||0,status:d.status,publico:!!d.publico,obs:d.obs||''}),'Show da banda marcado')
+});
+
 /* ================= EVENTOS ================= */
-function upPrev(){const p=$('#mPrev'),t=$('#mTipo');if(!p)return;p.innerHTML=prevMove(t?t.value:'recebimento',+($('#mVal')?.value||0))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!S&&b.dataset.a==='close'){closeSheet();return}if(!b||b.disabled||!S)return;const s=b.dataset.a,i=s.indexOf(':'),a=i<0?s:s.slice(0,i),arg=i<0?'':s.slice(i+1);if(A[a]){if(b.tagName!=='A')e.preventDefault();if(!acesso().ok&&WRITE.has(a)){expiredSheet();return}A[a](arg,b)}});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f||!S)return;e.preventDefault();const fn=F[f.dataset.f];if(!fn)return;if(!acesso().ok&&!FREE_FORMS.has(f.dataset.f)){expiredSheet();return}Promise.resolve(fn(Object.fromEntries(new FormData(f)),f)).catch(err=>toast('Algo deu errado. Tente de novo.'))});
 document.addEventListener('input',e=>{if(!S)return;const t=e.target;
@@ -1276,19 +1454,19 @@ function navItems(){
 }
 function sideItems(){
   if(!full())return [...navItems(),['nana','Minha Nãna',ICON.nana],['sep'],['planos','Planos',ICON.star],['seguranca','Segurança',ICON.shield],['ajustes','Ajustes',ICON.user]];
-  return [['hoje','Hoje',ICON.hoje],['agenda','Agenda',ICON.agenda],['pedidos','Pedidos',ICON.pedidos],['dinheiro','Dinheiro',ICON.dinheiro],['oficios','Ofícios',ICON.of],['calcs','Calculadoras',ICON.calc],['sep'],['vitrine','Vitrine',ICON.venda],['materiais','Materiais',ICON.box],['tempo','Tempo da peça',ICON.time],['feiras','Feiras',ICON.feira],['cursos','Cursos',ICON.curso],['comunidade','Comunidade',ICON.com],['nana','Minha Nãna',ICON.nana],['sep'],['baixar','Baixar e compartilhar',ICON.star],...(isAdmin()?[['admin','Cadastros',ICON.com]]:[]),['planos','Planos',ICON.star],['seguranca','Segurança',ICON.shield],['ajustes','Ajustes',ICON.user]];
+  return [['hoje','Hoje',ICON.hoje],['agenda','Agenda',ICON.agenda],['pedidos','Pedidos',ICON.pedidos],['dinheiro','Dinheiro',ICON.dinheiro],['oficios','Ofícios',ICON.of],...(temMusica()?[['musica','Música e shows',ICON.agenda]]:[]),['calcs','Calculadoras',ICON.calc],['sep'],['pagina','Minha página',ICON.venda],['vitrine','Vitrine',ICON.venda],['materiais','Materiais',ICON.box],['tempo','Tempo da peça',ICON.time],['feiras','Feiras',ICON.feira],['cursos','Cursos',ICON.curso],['comunidade','Comunidade',ICON.com],['nana','Minha Nãna',ICON.nana],['sep'],['baixar','Baixar e compartilhar',ICON.star],...(isAdmin()?[['admin','Cadastros',ICON.com]]:[]),['planos','Planos',ICON.star],['seguranca','Segurança',ICON.shield],['ajustes','Ajustes',ICON.user]];
 }
 function badgeFor(r){if(r==='hoje'||r==='pedidos'){const n=S.inbox.filter(i=>i.status==='novo').length+S.orders.filter(o=>o.status==='novo').length;return r==='pedidos'?n:0}
   if(r==='p_convites'&&C())return C().convites.filter(v=>!v.resp[S.as]).length;if(r==='p_inicio'&&C())return partAlerts().length;return 0}
 function render(){
-  if(!S)return;
+  if(!S)return;ensureMus();
   const r=route();
   const v=$('#view');v.innerHTML=banner()+V[r]();v.classList.remove('view');void v.offsetWidth;v.classList.add('view');
   const tabOf={hoje:'hoje',p_inicio:'p_inicio',agenda:'agenda',pedidos:'pedidos',dinheiro:'dinheiro',p_msgs:'p_msgs',p_convites:'p_convites',p_vendas:'p_vendas'}[r]||(full()?'atelie':'');
   const ofOpts=`<option value="todos">Todos os ofícios</option>${S.oficios.map(o=>`<option value="${o.id}" ${S.ofSel===o.id?'selected':''}>${esc(o.nome)}</option>`).join('')}`;
   $('#tabs').innerHTML=navItems().map(([k,n,ic])=>{const b=badgeFor(k);return `<button data-a="go:${k}" ${k===tabOf?'aria-current="page"':''}>${ic}${n}${b?`<span class="badge">${b}</span>`:''}</button>`}).join('');
-  $('#top').innerHTML=`<div class="logo">${LOGO}<span class="nm">NÃNA<small>Artes e Ofícios</small></span></div><span class="sp"></span>${full()?`<select id="ofSel" aria-label="Ofício">${ofOpts}</select>`:''}<button class="pill alt" data-a="go:${full()&&isLeader()?'comunidade':'ajustes'}">${C()?(isLeader()?'Líder':full()?'Participante+':'Participante'):'Individual'}</button>${(()=>{const a=acesso();return a.t==='criador'?`<button class="pill" data-a="go:admin">${esc(a.papel)}</button>`:a.t==='teste'?`<button class="pill" data-a="go:planos">Teste: ${a.dias}d</button>`:a.t==='expirado'?`<button class="pill" data-a="go:planos">Assinar</button>`:''})()}${S.lock.on?`<button class="pill alt" data-a="lockNow" aria-label="Bloquear agora">${ICON.shield.replace('<svg','<svg width="18" height="18"')}</button>`:''}`;
-  $('#side').innerHTML=`<div class="logo">${LOGO}<span class="nm">NÃNA<small>Artes e Ofícios<i>Produção e Controle Criativo</i></small></span></div>${full()?`<select data-ofsel aria-label="Ofício">${ofOpts}</select>`:`<p style="opacity:.85;padding:0 10px;margin:0 0 8px">${esc(C()?.nome||'')} · Participante</p>`}${sideItems().map(([k,n,ic])=>k==='sep'?'<div class="sep"></div>':`<button class="nav" data-a="go:${k}" ${k===r||(k==='pedidos'&&r==='pedidos')?'aria-current="page"':''}>${ic}${n}${badgeFor(k)?`<span class="badge">${badgeFor(k)}</span>`:''}</button>`).join('')}<div class="sep"></div><p style="opacity:.7;font-size:.78rem;padding:0 10px">${esc(nomeRodape())}${C()?' · '+(isLeader()?'Líder':'Participante'):''}</p>`;
+  $('#top').innerHTML=`<div class="logo">${LOGO}${WM}</div><span class="sp"></span>${full()?`<select id="ofSel" aria-label="Ofício">${ofOpts}</select>`:''}<button class="pill alt" data-a="go:${full()&&isLeader()?'comunidade':'ajustes'}">${C()?(isLeader()?'Líder':full()?'Participante+':'Participante'):'Individual'}</button>${(()=>{const a=acesso();return a.t==='criador'?`<button class="pill" data-a="go:admin">${esc(a.papel)}</button>`:a.t==='teste'?`<button class="pill" data-a="go:planos">Teste: ${a.dias}d</button>`:a.t==='expirado'?`<button class="pill" data-a="go:planos">Assinar</button>`:''})()}${S.lock.on?`<button class="pill alt" data-a="lockNow" aria-label="Bloquear agora">${ICON.shield.replace('<svg','<svg width="18" height="18"')}</button>`:''}`;
+  $('#side').innerHTML=`<div class="logo">${LOGO}${WM}</div>${full()?`<select data-ofsel aria-label="Ofício">${ofOpts}</select>`:`<p style="opacity:.85;padding:0 10px;margin:0 0 8px">${esc(C()?.nome||'')} · Participante</p>`}${sideItems().map(([k,n,ic])=>k==='sep'?'<div class="sep"></div>':`<button class="nav" data-a="go:${k}" ${k===r||(k==='pedidos'&&r==='pedidos')?'aria-current="page"':''}>${ic}${n}${badgeFor(k)?`<span class="badge">${badgeFor(k)}</span>`:''}</button>`).join('')}<div class="sep"></div><p style="opacity:.7;font-size:.78rem;padding:0 10px">${esc(nomeRodape())}${C()?' · '+(isLeader()?'Líder':'Participante'):''}</p>`;
   $('#fab').style.display=r==='nana'||r==='loja'?'none':'grid';
   document.title='NÃNA - Artes e Ofícios · '+({hoje:'Hoje',p_inicio:'Início',agenda:'Agenda',pedidos:'Pedidos',dinheiro:'Dinheiro',nana:'Minha Nãna',planos:'Planos',comunidade:'Comunidade',loja:'Vitrine'}[r]||'Ateliê');
   if(r==='nana'||r==='p_msgs'||(r==='comunidade'&&UI.ct==='msgs')){const cb=$('#chatBox');cb&&cb.lastElementChild&&cb.lastElementChild.scrollIntoView({block:'end'})}else window.scrollTo(0,0);
@@ -1317,7 +1495,7 @@ async function reconhecerCriador(){if(!CFG.registro||!CONTA||CONTA.criador||S&&S
 async function checarCriador(email,codigo){codigo=String(codigo||'').trim().toUpperCase();if(!codigo)return '';
   if(CFG.registro){try{const r=await fetch(CFG.registro+'?acao=criador&email='+encodeURIComponent(email)+'&codigo='+encodeURIComponent(codigo));const j=await r.json();return j&&j.ok?(j.papel||'Cofundador'):''}catch(e){toast('Sem internet para conferir o código.');return ''}}
   return (await passHash(codigo,CRIADOR_COD.salt))===CRIADOR_COD.hash?'Criador':''}
-const ATIVIDADES=['Costura e bordado','Crochê e tricô','Bonecas','Bijuterias e acessórios','Cerâmica','Pintura e artes visuais','Produtos personalizados','Confeitaria artesanal','Oficinas e cursos','Outra'];
+const ATIVIDADES=['Costura e bordado','Crochê e tricô','Bonecas','Bijuterias e acessórios','Cerâmica','Pintura e artes visuais','Produtos personalizados','Confeitaria artesanal','Oficinas e cursos','Música (rua, shows, banda)','Caricatura e artes visuais','Aulas','Conteúdo digital (YouTube)','Outra'];
 const CK_CONTA='nana_conta',CK_CADS='nana_cadastros';
 let SB=null,CONTA=null,syncT=null,AUTHM='criar';
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -1335,7 +1513,7 @@ function acesso(){if(!S||S.demo)return{t:'demo',ok:true};const c=CONTA;if(!c)ret
   if(c.trialAte&&c.trialAte>=TODAY())return{t:'teste',ok:true,dias:days(c.trialAte)};
   return{t:'expirado',ok:false}}
 const EXP_ROUTES=['hoje','p_inicio','agenda','pedidos','dinheiro','planos','ajustes','seguranca','admin','baixar','expirou','p_msgs','p_convites','p_vendas'];
-const WRITE=new Set(['newOrder','newMove','newQuote','pasteWa','newAppt','adv','receber','editOrder','editQuote','sendQuote','q2order','ib2order','ib2quote','calcReset','calcCurso','newEv','newCourse','editProd','editMat','shopList','tGo','newCE','invite','newLanc','p_lanc','newCusto','ask','splitCfg','editOf','paga','qty','editAppt','newCC','resp','conf','acertar']);
+const WRITE=new Set(['newOrder','newMove','newQuote','pasteWa','newAppt','adv','receber','editOrder','editQuote','sendQuote','q2order','ib2order','ib2quote','calcReset','calcCurso','newEv','newCourse','editProd','editMat','shopList','tGo','newCE','invite','newLanc','p_lanc','newCusto','ask','splitCfg','editOf','paga','qty','editAppt','newCC','resp','conf','acertar','newShow','editShow','cacheShow','newBand','newMembro','newBShow','delShow','delMembro','delBand']);
 const FREE_FORMS=new Set(['profile','pin','ativar','criador']);
 function banner(){const a=acesso();
   if(a.t==='teste')return `<div class="ban t" role="status"><span class="sp">Teste grátis: ${a.dias===0?'último dia':`faltam ${a.dias} dia${a.dias>1?'s':''}`}. Tudo liberado até ${fd(CONTA.trialAte)}.</span><button class="btn sm" data-a="go:planos">Assinar</button></div>`;
@@ -1350,7 +1528,7 @@ function blankState(c){const nm=c?c.nome:'Seu nome';return{demo:false,v:3,profil
 
 const pwdField=(n,l,ac)=>`<label class="fld"><span>${l}</span><div class="pwd"><input name="${n}" type="password" required minlength="8" autocomplete="${ac}" maxlength="72"><button type="button" data-pw aria-label="Mostrar senha">ver</button></div></label>`;
 function authHTML(){const m=AUTHM;
-  const hero=`<div class="authhero pat"><div class="logo">${LOGO}<span class="nm">NÃNA - Artes e Ofícios<small>Produção e Controle Criativo</small></span></div><h1 style="margin-top:18px">Seu talento merece organização, reconhecimento e renda.</h1><ul><li>Encomendas, agenda e clientes num só lugar</li><li>Preço justo e dinheiro separado: ateliê x você</li><li>Vitrine para vender pelo WhatsApp e Instagram</li></ul><span class="free">7 dias grátis com tudo liberado</span></div>`;
+  const hero=`<div class="authhero pat"><div class="logo">${LOGO}${WM}</div><h1 style="margin-top:18px">Seu talento merece organização, reconhecimento e renda.</h1><ul><li>Encomendas, agenda e clientes num só lugar</li><li>Preço justo e dinheiro separado: ateliê x você</li><li>Vitrine para vender pelo WhatsApp e Instagram</li></ul><span class="free">7 dias grátis com tudo liberado</span></div>`;
   let f='';
   if(m==='criar')f=`<form id="authForm" data-m="criar" novalidate><h2>Criar minha conta</h2><p class="mut">Leva 1 minuto. Seus dados ficam protegidos.</p>
    <label class="fld"><span>Nome completo</span><input name="nome" required maxlength="80" autocomplete="name"></label>
