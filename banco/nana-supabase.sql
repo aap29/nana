@@ -187,3 +187,11 @@ grant select, update on public.perfis to authenticated;
 grant select, insert, update, delete on public.estado_app to authenticated;
 grant select on public.acessos to authenticated;
 revoke all on public.config_nana from anon, authenticated;
+
+-- ===== Dez/2026: página pública (agenda aberta) e bandas =====
+-- paginas_publicas(usuario_id pk, slug único, dados jsonb): todos leem; só a dona grava.
+-- bandas(id, nome, estilo, lider) · banda_membros(banda_id, email, nome, instrumento) · banda_shows(...)
+-- Regras: só quem tem plano/teste ativo cria banda (tem_plano_nana); só o líder muda integrantes e shows;
+-- integrantes (pelo e-mail da conta) só leem. Visitantes anônimos não leem bandas.
+-- Funções: eh_lider_banda(uuid), eh_membro_banda(uuid), tem_plano_nana().
+-- Telefone de contato de evento nunca vai para paginas_publicas (o app não envia).
